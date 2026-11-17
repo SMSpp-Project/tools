@@ -183,6 +183,7 @@ add_subdirectory(mmcfblock_solver)
 add_subdirectory(sfdcrblock_solver)
 add_subdirectory(cspblock_solver)
 add_subdirectory(design_converter)
+add_subdirectory(trace)
 
 add_subdirectory(chgcfg)
 
