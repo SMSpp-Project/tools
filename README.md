@@ -480,6 +480,10 @@ conduct, and the process for submitting merge requests to us.
 
 ### Current Lead Authors
 
+- **Rafael Durbano Lobato**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
 - **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
@@ -489,10 +493,6 @@ conduct, and the process for submitting merge requests to us.
   Università di Pisa
 
 - **Niccolò Iardella**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
-- **Rafael Durbano Lobato**  
   Dipartimento di Informatica  
   Università di Pisa
 

@@ -34,7 +34,7 @@
  *
  * - as it is, otherwise.
  *
- * \author Francesco Secoli \n
+ * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
  *
@@ -42,7 +42,7 @@
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
  *
- * \author Antonio Frangioni \n
+ * \author Francesco Secoli \n
  *         Dipartimento di Informatica \n
  *         Universita' di Pisa \n
  *
