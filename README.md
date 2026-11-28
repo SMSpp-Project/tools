@@ -414,7 +414,11 @@ told by the file itself, a netCDF one or not, while
 chooses among the native ones, e.g. `-f P` for the Pisinger benchmarks of
 BinaryKnapsackBlock or `-f m` for the Mnetgen instances of MMCFBlock. The
 DIMACS format of SingleFlowDCRBlock does not carry the delay data, so
-`sfdcrblock_solver` only reads netCDF files.
+`sfdcrblock_solver` only reads netCDF files. With `-d`, `mmcfblock_solver`
+solves the fixed-charge network design problem of the instance instead,
+i.e., the MMCFNetworkDesignBlock that holds it, in the formulation that its
+BlockConfig (`-B`) chooses, and `-k <K>` does the same allowing at most K
+arcs to be opened.
 
 Their default configurations solve the problem with no license needed: the
 MCFSimplex of MCFClass for MCFBlock, the core Dynamic Programming for

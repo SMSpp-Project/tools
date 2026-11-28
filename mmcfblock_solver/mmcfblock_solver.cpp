@@ -5,7 +5,9 @@
  *
  * A tool that loads a MMCFBlock from a file, configures it with a
  * BlockConfig and a BlockSolverConfig and solves it with all the loaded
- * Solvers; see solve_Block_file() in common_utils.h.
+ * Solvers; see solve_Block_file() in common_utils.h. With -d, or -k, the
+ * Block is instead the MMCFNetworkDesignBlock of the instance, i.e., its
+ * fixed-charge network design problem, with the budget of -k, if any.
  *
  * \author Donato Meoli \n
  *         Dipartimento di Informatica \n
@@ -19,12 +21,33 @@
 
 #include "common_utils.h"
 #include "MMCFBlock.h"
+#include "MMCFNetworkDesignBlock.h"
 
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
 using namespace SMSpp_di_unipi_it;
+
+/*--------------------------------------------------------------------------*/
+
+namespace {
+
+bool design = false;  ///< the network design problem, not the MMCF one
+
+/// the budget of the network design problem, none by default
+Block::Index budget = Inf< Block::Index >();
+
+bool process_specific_arg( int opt )
+{
+ switch( opt ) {
+  case 'd': design = true; return( true );
+  case 'k': design = true; budget = std::stoul( optarg ); return( true );
+  }
+ return( false );
+ }
+
+}  // end( unnamed namespace )
 
 /*--------------------------------------------------------------------------*/
 
@@ -49,7 +72,10 @@ int main( int argc , char ** argv )
   "      and .sup\n"
   "  smspp_mmcfblock_solver -c myconfig/ instance.dat\n"
   "      use the Configuration files in myconfig/, e.g. a modified copy\n"
-  "      of the installed ones\n";
+  "      of the installed ones\n"
+  "  smspp_mmcfblock_solver -k 24 -B NDCfg.txt -S NDSCfg.txt p33.dat\n"
+  "      solve the network design problem of the instance, opening at\n"
+  "      most 24 arcs, with the formulation of NDCfg.txt\n";
  add_format_option(
   "                                  s = Canad [default], c = PPRN,\n"
   "                                  m = Mnetgen (<file>.nod, .arc, .mut and\n"
@@ -59,12 +85,39 @@ int main( int argc , char ** argv )
  // the default one of the formats of the input file
  input_format = 's';
 
- process_args( argc , argv );
+ short_opts += "dk:";
+ const std::vector< option > my_opts = {
+   { "design" , no_argument       , nullptr , 'd' } ,
+   { "budget" , required_argument , nullptr , 'k' } };
+ long_opts.insert( std::prev( long_opts.end() ) ,
+                   my_opts.begin() , my_opts.end() );
+ help += "  -d, --design                    solve the network design problem"
+         "\n"
+         "                                  of the instance, an\n"
+         "                                  MMCFNetworkDesignBlock\n"
+         "  -k, --budget <K>                the same, opening at most K "
+         "arcs\n";
+
+ process_args( argc , argv , process_specific_arg );
 
  // the sub-Blocks of an MMCFBlock are created with its abstract Variable,
- // which is therefore done before any Solver locks it
- return( solve_Block_file< MMCFBlock >( "MMCFBlock" , true ,
-          []( MMCFBlock * b ) { b->generate_abstract_variables(); } ) );
+ // which is therefore done before any Solver locks it; the
+ // MMCFNetworkDesignBlock is given its whole abstract representation, as
+ // a LagrangianDualSolver of the separable formulation wants the Objective
+ // of the root there
+ if( ! design )
+  return( solve_Block_file< MMCFBlock >( "MMCFBlock" , true ,
+           []( MMCFBlock * b ) { b->generate_abstract_variables(); } ) );
+
+ return( solve_Block_file< MMCFNetworkDesignBlock >(
+	  "MMCFNetworkDesignBlock" , true ,
+	  []( MMCFNetworkDesignBlock * b ) {
+	   if( budget < Inf< Block::Index >() )
+	    b->set_budget( budget );
+	   b->generate_abstract_variables();
+	   b->generate_abstract_constraints();
+	   b->generate_objective();
+	   } ) );
  }
 
 /*--------------------------------------------------------------------------*/

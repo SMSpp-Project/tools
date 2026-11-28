@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `mmcfblock_solver -d` solves the network design problem of the instance,
+  an MMCFNetworkDesignBlock, and `-k <K>` the same with the budget of at
+  most K open arcs
+
 ### Changed
 
 - with `-v3` the Solvers registered to the sub-Blocks log too, e.g., those
