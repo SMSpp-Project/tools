@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `cspblock_solver`, the solver of CSPBlock, which reads it from an SMS++
+  netCDF file or from the FlatZinc of `CSPBlock::load()`, the search of the
+  instance included, and solves it by default with the FlatZincCSPSolver of
+  CP-SAT through MiniZinc
+
 - `mmcfblock_solver -d` solves the network design problem of the instance,
   an MMCFNetworkDesignBlock, and `-k <K>` the same with the budget of at
   most K open arcs

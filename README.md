@@ -27,9 +27,10 @@ At the moment we provide:
   hyper-parameters
 
 - `mcfblock_solver`, `bkblock_solver`, `cflblock_solver`,
-  `mmcfblock_solver` and `sfdcrblock_solver`: the solvers of MCFBlock,
-  BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock and
-  SingleFlowDCRBlock, which also read the native text formats of their Block
+  `mmcfblock_solver`, `sfdcrblock_solver` and `cspblock_solver`: the solvers
+  of MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock,
+  MMCFBlock, SingleFlowDCRBlock and CSPBlock, which also read the native text
+  formats of their Block
 
 - `design_converter`: converts a file whose Block is in design mode (a
   `UCBlock` whose units or lines carry the design Variable of their
@@ -397,14 +398,15 @@ HiGHSMILPSolver, and its `InnerBCfg.txt` chooses the formulation of the units
 and of the network, which is needed, e.g., by the instances whose objective
 contains a PolyhedralFunction; `-B ''` keeps the formulation of the file.
 
-### MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock and SingleFlowDCRBlock solvers
+### MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock, SingleFlowDCRBlock and CSPBlock solvers
 
-`mcfblock_solver`, `bkblock_solver`, `cflblock_solver`, `mmcfblock_solver`
-and `sfdcrblock_solver` read their Block either from an SMS++ netCDF file, a
-Block file or a problem file of which only the Block is used, or from a file
-in a native text format of the Block, that its `load()` reads: DIMACS for
-MCFBlock, and the formats that `-f` selects for the other three. The format is
-told by the file itself, a netCDF one or not, while
+`mcfblock_solver`, `bkblock_solver`, `cflblock_solver`, `mmcfblock_solver`,
+`sfdcrblock_solver` and `cspblock_solver` read their Block either from an
+SMS++ netCDF file, a Block file or a problem file of which only the Block is
+used, or from a file in a native text format of the Block, that its `load()`
+reads: DIMACS for MCFBlock, FlatZinc for CSPBlock, and the formats that `-f`
+selects for the other three. The format is told by the file itself, a netCDF
+one or not, while
 
 ```sh
   -f, --format <c>                native format of the input file, if not
@@ -424,7 +426,11 @@ Their default configurations solve the problem with no license needed: the
 MCFSimplex of MCFClass for MCFBlock, the core Dynamic Programming for
 BinaryKnapsackBlock, HiGHS on the MILP for CapacitatedFacilityLocationBlock
 and MMCFBlock, and the Benders Solver of SingleFlowDCRBlock, whose `MILPCfg.txt`
-and `PCCfg.txt` solve its P/C formulation with a :MILPSolver instead.
+and `PCCfg.txt` solve its P/C formulation with a :MILPSolver instead. That
+of CSPBlock is the FlatZincCSPSolver with the CP-SAT of OR-Tools through
+MiniZinc, which needs the MiniZinc bundle [see
+`tools/install_flatzinc_backends.sh` of CSPBlock]; `vstrFlatZincArgs` in its
+`BSCfg.txt` selects Gecode or Chuffed instead.
 
 ### TwoStageStochasticBlock solver
 
