@@ -492,19 +492,24 @@ Block * get_Block( const std::string & b_file , const std::string & classname ,
  if( ( ! b_file.empty() ) && ( b_file.back() == ']' ) )
   return( get_Block( b_file ) );
 
- // a netCDF file starts with "CDF" (classic) or "\x89HDF" (netCDF-4)
+ // a netCDF file starts with "CDF" (classic) or "\x89HDF" (netCDF-4); a
+ // file that does not exist may still be the stem of a native format made
+ // of several files, as <file>.nod, .arc, .mut and .sup of Mnetgen
  const auto fn = resolve_with_prefix( block_prefix , b_file );
  std::ifstream in( fn , std::ios::binary );
- if( ! in ) {
-  std::cerr << exe << ": cannot open " << fn << std::endl;
-  exit( 1 );
+ if( in ) {
+  char magic[ 4 ] = { 0 , 0 , 0 , 0 };
+  in.read( magic , 4 );
+  in.close();
+  if( ( std::string( magic , 3 ) == "CDF" ) ||
+      ( std::string( magic + 1 , 3 ) == "HDF" ) )
+   return( get_Block( b_file ) );
   }
- char magic[ 4 ] = { 0 , 0 , 0 , 0 };
- in.read( magic , 4 );
- in.close();
- if( ( std::string( magic , 3 ) == "CDF" ) ||
-     ( std::string( magic + 1 , 3 ) == "HDF" ) )
-  return( get_Block( b_file ) );
+ else
+  if( classname.empty() ) {
+   std::cerr << exe << ": cannot open " << fn << std::endl;
+   exit( 1 );
+   }
 
  // a native format: the Block is created and load()-ed from the file
  if( classname.empty() ) {
@@ -518,7 +523,14 @@ Block * get_Block( const std::string & b_file , const std::string & classname ,
             << std::endl;
   exit( 1 );
   }
- block->load( fn , frmt );
+ try {
+  block->load( fn , frmt );
+  }
+ catch( const std::exception & e ) {
+  std::cerr << exe << ": cannot load " << fn << ": " << e.what()
+            << std::endl;
+  exit( 1 );
+  }
  return( block );
  }
 

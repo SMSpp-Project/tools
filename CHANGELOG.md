@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   where there is one, refuses the arguments that a shell would expand
   within double quotes, and exits with success or failure only
 
+### Fixed
+
+- a native format made of several files, as Mnetgen (`<file>.nod`, `.arc`,
+  `.mut` and `.sup`) for `mmcfblock_solver -f m <file>`, is read although
+  `<file>` itself does not exist, and an instance that `load()` cannot read
+  ends the tool with its message instead of `std::terminate()`
+
 ## [0.10.0] - 2026-11-16
 
 ### Added
