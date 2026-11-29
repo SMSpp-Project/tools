@@ -50,6 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<file>` itself does not exist, and an instance that `load()` cannot read
   ends the tool with its message instead of `std::terminate()`
 
+- `mmcfblock_solver` preprocesses the MMCFBlock as its testers do [see
+  `MMCFBlock::PreProcess()`], without which the mutual capacities that a
+  Mnetgen file leaves infinite stopped the generation of its constraints
+
 ## [0.10.0] - 2026-11-16
 
 ### Added

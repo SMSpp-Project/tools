@@ -100,6 +100,8 @@ int main( int argc , char ** argv )
 
  process_args( argc , argv , process_specific_arg );
 
+ // the MMCFBlock is preprocessed as its testers do, which also gives a
+ // finite value to the mutual capacities that its file leaves infinite;
  // the sub-Blocks of an MMCFBlock are created with its abstract Variable,
  // which is therefore done before any Solver locks it; the
  // MMCFNetworkDesignBlock is given its whole abstract representation, as
@@ -107,7 +109,10 @@ int main( int argc , char ** argv )
  // of the root there
  if( ! design )
   return( solve_Block_file< MMCFBlock >( "MMCFBlock" , true ,
-           []( MMCFBlock * b ) { b->generate_abstract_variables(); } ) );
+           []( MMCFBlock * b ) {
+	    b->PreProcess();
+	    b->generate_abstract_variables();
+	    } ) );
 
  return( solve_Block_file< MMCFNetworkDesignBlock >(
 	  "MMCFNetworkDesignBlock" , true ,
