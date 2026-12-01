@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `MILPSolver`, then the result), with the configurations of the colouring
   scene in `trace/config`
 
+- `smspp_dual_trace` solves the Lagrangian dual of a tiny problem with two
+  multipliers with every Solver of a BlockSolverConfig and writes, at every
+  iteration, the trace that the pages of opt-playground replay
+
 ### Changed
 
 - with `-v3` the Solvers registered to the sub-Blocks log too, e.g., those
