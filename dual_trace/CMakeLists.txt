@@ -26,6 +26,10 @@ if (TARGET SMS++::BundleSolver AND TARGET SMS++::SubGradSolver
              COMMAND dual_trace box.txt DualBSCfg.txt
                      ${CMAKE_CURRENT_BINARY_DIR}/box
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/config)
+    # BundleSolver ends with kOK (10), and the three Solvers write a trace
+    set_tests_properties(dual_trace_box_test PROPERTIES
+        PASS_REGULAR_EXPRESSION
+        "BundleSolver #1: status 10, .*SubGradSolver #3: status [0-9]+, [1-9]")
 
     smspp_install(dual_trace)
     smspp_install_data(dual_trace
