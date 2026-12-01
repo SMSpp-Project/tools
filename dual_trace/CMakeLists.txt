@@ -4,21 +4,28 @@
 if (NOT hasParent)
     find_package(BundleSolver)
     find_package(SubGradSolver)
-    find_package(BDMinQuadSolver)
+    find_package(MILPSolver)
 endif ()
 
 # ----- dual_trace ---------------------------------------------------------- #
-# BDMinQuadSolver solves the master problem of BundleSolver [see
-# config/MasterBSCfg.txt]: linked so that it registers in the factory
+# HiGHSMILPSolver solves the master problem of BundleSolver [see
+# config/MasterBSCfg.txt]: MILPSolver is linked so that it registers in the
+# factory
 if (TARGET SMS++::BundleSolver AND TARGET SMS++::SubGradSolver
-    AND TARGET SMS++::BDMinQuadSolver)
+    AND TARGET SMS++::MILPSolver)
 
     add_executable(dual_trace ../common_utils.cpp dual_trace.cpp)
     target_compile_features(dual_trace PUBLIC cxx_std_20)
     target_include_directories(dual_trace PRIVATE ..)
     target_link_libraries(dual_trace PRIVATE SMS++::BundleSolver
                                              SMS++::SubGradSolver
-                                             SMS++::BDMinQuadSolver)
+                                             SMS++::MILPSolver)
+
+    # the traces of the box, written in the build tree
+    add_test(NAME dual_trace_box_test
+             COMMAND dual_trace box.txt DualBSCfg.txt
+                     ${CMAKE_CURRENT_BINARY_DIR}/box
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/config)
 
     smspp_install(dual_trace)
     smspp_install_data(dual_trace

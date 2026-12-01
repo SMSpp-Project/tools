@@ -2,8 +2,8 @@
 # - - - - - - - - - - - - - - MasterBSCfg.txt - - - - - - - - - - - - - - - -
 #
 # The BlockSolverConfig of the master problem of the BundleSolver of
-# BundleCfg.txt: BDMinQuadSolver, the active-set QP solver of SMS++, so
-# that dual_trace needs no MILP solver.
+# BundleCfg.txt: HiGHSMILPSolver, which solves its convex QP, single
+# threaded so that the traces are the same at every run.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15,7 +15,7 @@ BlockSolverConfig     # exact type of the Configuration object
 1  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-BDMinQuadSolver       # name of Solver
+HiGHSMILPSolver       # name of Solver
 
 1  # number of ComputeConfig in this BlockSolverConfig
 
@@ -25,10 +25,11 @@ ComputeConfig # exact type of the ComputeConfig object
 
 1  # f_diff == 1 ==> all non-provided parameters are not changed
 
-0  # number of integer parameters
+2  # number of integer parameters
 
 # now all the integer parameters
-# [none]
+intLogVerb      0  # no log of the MILPSolver
+intMaxThread    1  # single-threaded, so that the trace is reproducible
 
 0  # number of double parameters
 

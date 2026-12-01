@@ -2,7 +2,7 @@
 # - - - - - - - - - - - - - - - BundleCfg.txt - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the BundleSolver of DualBSCfg.txt: proximal
-# stabilization, the master solved by BDMinQuadSolver [see MasterBSCfg.txt],
+# stabilization, the master solved by HiGHSMILPSolver [see MasterBSCfg.txt],
 # and the handler of dual_trace called at every iteration.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -18,7 +18,7 @@ ComputeConfig # exact type of the ComputeConfig object
 intMaxIter       100  # max number of iterations of each compute()
 intEverykIt        1  # the handler of dual_trace at every iteration
 intLogVerb         0  # log verbosity
-intMPPrimal        1  # the primal master, which BDMinQuadSolver needs
+intMPPrimal        1  # the primal master
 intMPHScaling      0  # no scaling of the hard components
 intDoEasy          0  # the LagBFunction is not put whole in the master
 
