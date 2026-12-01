@@ -238,8 +238,8 @@ void docopt( const char * exe )
    << std::endl
    << "Solves the Lagrangian dual of min { c x : A x <= b , l <= x <= u },\n"
       "x in R^2, with the two rows of A relaxed, by every Solver of the\n"
-      "<BlockSolverConfig> in turn, from y = 0, and writes for each the trace\n"
-      "<output prefix>-<k>.json that opt-playground replays.\n"
+      "<BlockSolverConfig> in turn, from y = 0, and writes for each the\n"
+      "trace <output prefix>-<k>.json that opt-playground replays.\n"
       "\n"
       "The <instance> holds c_1 c_2, l_1 u_1 l_2 u_2, a_11 a_12 b_1 and\n"
       "a_21 a_22 b_2, separated by blanks.\n"
