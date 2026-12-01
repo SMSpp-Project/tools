@@ -27,15 +27,22 @@ At the moment we provide:
   hyper-parameters
 
 - `mcfblock_solver`, `bkblock_solver`, `cflblock_solver`,
-  `mmcfblock_solver` and `sfdcrblock_solver`: the solvers of MCFBlock,
-  BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock and
-  SingleFlowDCRBlock, which also read the native text formats of their Block
+  `mmcfblock_solver`, `sfdcrblock_solver` and `cspblock_solver`: the solvers
+  of MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock,
+  MMCFBlock, SingleFlowDCRBlock and CSPBlock, which also read the native text
+  formats of their Block
 
 - `design_converter`: converts a file whose Block is in design mode (a
   `UCBlock` whose units or lines carry the design Variable of their
   investment, or a stochastic Block holding such `UCBlock`) into one of
   `InvestmentBlock`, each design an asset, which is the form an
   `InvestmentBlock` accepts
+
+- `trace`: solves a SAT instance (DIMACS, into a `SATBlock`) or a MILP (MPS
+  or LP, into an `AbstractBlock`) with every Solver of a BlockSolverConfig
+  and writes the trace of the search of each as JSON lines: the steps of
+  the SAT solver, the nodes of `BranchAndXSolver`, the incumbent and the
+  bound of a `MILPSolver`
 
 - `chgcfg`: a small utility to change some parameters in a configuration
   file while leaving all the rest unchanged
@@ -128,9 +135,9 @@ The Block solver (`block_solver`) and the Unit Commitment solver (`ucblock_solve
 share the same interface:
 
 ```sh
-Usage: <*_solver> [options] <file>
-  or:  <*_solver> -h | --help
-  or:  <*_solver> -V | --version
+Usage: smspp_<*_solver> [options] <file>
+  or:  smspp_<*_solver> -h | --help
+  or:  smspp_<*_solver> -V | --version
 
 Options:
   -h, --help                      print this help
@@ -309,6 +316,8 @@ SDDPBlock or by setting the initial state parameter of SDDPGreedySolver.
   -n, --num-blocks <number>       number of sub-Blocks per stage
   -i, --scenario <index>          the index of the scenario
   -m, --num-simulations <number>  number of simulations to be performed
+  -r, --resolve <file>            solve again with the scenarios of the
+                                  SDDPBlock in the file (repeatable)
   -s, --simulation                simulation mode
   -t, --stage <stage>             stage from which initial state is taken
 ```
@@ -402,14 +411,15 @@ HiGHSMILPSolver, and its `InnerBCfg.txt` chooses the formulation of the units
 and of the network, which is needed, e.g., by the instances whose objective
 contains a PolyhedralFunction; `-B ''` keeps the formulation of the file.
 
-### MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock and SingleFlowDCRBlock solvers
+### MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock, SingleFlowDCRBlock and CSPBlock solvers
 
-`mcfblock_solver`, `bkblock_solver`, `cflblock_solver`, `mmcfblock_solver`
-and `sfdcrblock_solver` read their Block either from an SMS++ netCDF file, a
-Block file or a problem file of which only the Block is used, or from a file
-in a native text format of the Block, that its `load()` reads: DIMACS for
-MCFBlock, and the formats that `-f` selects for the other three. The format is
-told by the file itself, a netCDF one or not, while
+`mcfblock_solver`, `bkblock_solver`, `cflblock_solver`, `mmcfblock_solver`,
+`sfdcrblock_solver` and `cspblock_solver` read their Block either from an
+SMS++ netCDF file, a Block file or a problem file of which only the Block is
+used, or from a file in a native text format of the Block, that its `load()`
+reads: DIMACS for MCFBlock, FlatZinc for CSPBlock, and the formats that `-f`
+selects for the other three. The format is told by the file itself, a netCDF
+one or not, while
 
 ```sh
   -f, --format <c>                native format of the input file, if not
@@ -419,13 +429,21 @@ told by the file itself, a netCDF one or not, while
 chooses among the native ones, e.g. `-f P` for the Pisinger benchmarks of
 BinaryKnapsackBlock or `-f m` for the Mnetgen instances of MMCFBlock. The
 DIMACS format of SingleFlowDCRBlock does not carry the delay data, so
-`sfdcrblock_solver` only reads netCDF files.
+`sfdcrblock_solver` only reads netCDF files. With `-d`, `mmcfblock_solver`
+solves the fixed-charge network design problem of the instance instead,
+i.e., the MMCFNetworkDesignBlock that holds it, in the formulation that its
+BlockConfig (`-B`) chooses, and `-k <K>` does the same allowing at most K
+arcs to be opened.
 
 Their default configurations solve the problem with no license needed: the
 MCFSimplex of MCFClass for MCFBlock, the core Dynamic Programming for
 BinaryKnapsackBlock, HiGHS on the MILP for CapacitatedFacilityLocationBlock
 and MMCFBlock, and the Benders Solver of SingleFlowDCRBlock, whose `MILPCfg.txt`
-and `PCCfg.txt` solve its P/C formulation with a :MILPSolver instead.
+and `PCCfg.txt` solve its P/C formulation with a :MILPSolver instead. That
+of CSPBlock is the FlatZincCSPSolver with the CP-SAT of OR-Tools through
+MiniZinc, which needs the MiniZinc bundle [see
+`tools/install_flatzinc_backends.sh` of CSPBlock]; `vstrFlatZincArgs` in its
+`BSCfg.txt` selects Gecode or Chuffed instead.
 
 ### TwoStageStochasticBlock solver
 
@@ -485,6 +503,10 @@ conduct, and the process for submitting merge requests to us.
 
 ### Current Lead Authors
 
+- **Rafael Durbano Lobato**  
+  Dipartimento di Informatica  
+  Università di Pisa
+
 - **Antonio Frangioni**  
   Dipartimento di Informatica  
   Università di Pisa
@@ -494,10 +516,6 @@ conduct, and the process for submitting merge requests to us.
   Università di Pisa
 
 - **Niccolò Iardella**  
-  Dipartimento di Informatica  
-  Università di Pisa
-
-- **Rafael Durbano Lobato**  
   Dipartimento di Informatica  
   Università di Pisa
 

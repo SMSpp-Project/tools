@@ -9,9 +9,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `cspblock_solver`, the solver of CSPBlock, which reads it from an SMS++
+  netCDF file or from the FlatZinc of `CSPBlock::load()`, the search of the
+  instance included, and solves it by default with the FlatZincCSPSolver of
+  CP-SAT through MiniZinc
+
+- `mmcfblock_solver -d` solves the network design problem of the instance,
+  an MMCFNetworkDesignBlock, and `-k <K>` the same with the budget of at
+  most K open arcs
+
+- `smspp_trace` solves an instance, a DIMACS CNF or WCNF file read into a
+  `SATBlock` or an MPS or LP file read into an `AbstractBlock`, with every
+  Solver of a BlockSolverConfig in turn, and writes for each the trace of
+  its search as JSON lines (the steps of the SAT solver of a `SATSolver`,
+  the nodes of `BranchAndXSolver`, the incumbent and the bound of a
+  `MILPSolver`, then the result), with the configurations of the colouring
+  scene in `trace/config`
+
 - `smspp_dual_trace` solves the Lagrangian dual of a tiny problem with two
   multipliers with every Solver of a BlockSolverConfig and writes, at every
   iteration, the trace that the pages of opt-playground replay
+
+### Changed
+
+- with `-v3` the Solvers registered to the sub-Blocks log too, e.g., those
+  of the subproblems of a Benders or Lagrangian decomposition, whose log
+  nothing showed, as `-v3` already prints their parameters
+
+- the tools keep the modules they link and copy the DLLs as the modules do
+  [see `SMSppModule.cmake` of SMS++], with no test on the system or on the
+  compiler; CMake 3.24 or later is needed
+
+- the name of a tool without the prefix is a link to it, or a copy where the
+  system makes no links, with the suffix of the executables of the system
+
+- the tools find the path of their executable, and from it the
+  configuration files installed next to it, by Boost.DLL instead of
+  `/proc/self/exe`, `_NSGetExecutablePath()` and `_get_pgmptr()`, with no
+  test on the operating system
+
+- the tools set the defaults of the variables of Open MPI and UCX that are
+  not set yet by `putenv()`, which POSIX and the C library of Windows both
+  have, instead of `setenv()` and `_putenv_s()`; `tssb_solver --mpi-procs`
+  runs `mpirun` by `std::system()` on every system, instead of `execvp()`
+  where there is one, refuses the arguments that a shell would expand
+  within double quotes, and exits with success or failure only
+
+### Fixed
+
+- a native format made of several files, as Mnetgen (`<file>.nod`, `.arc`,
+  `.mut` and `.sup`) for `mmcfblock_solver -f m <file>`, is read although
+  `<file>` itself does not exist, and an instance that `load()` cannot read
+  ends the tool with its message instead of `std::terminate()`
+
+- `mmcfblock_solver` preprocesses the MMCFBlock as its testers do [see
+  `MMCFBlock::PreProcess()`], without which the mutual capacities that a
+  Mnetgen file leaves infinite stopped the generation of its constraints
+
+## [0.10.0] - 2026-11-16
+
+### Added
+
+- `smspp_sddp_solver -r <file>`, which can be repeated, solves the SDDPBlock
+  again after each solution with the scenarios of the SDDPBlock in the file,
+  the SDDPSolver starting from the cuts of the previous solution as its
+  `intCutsOnChange` says, and a line `Solve k:` gives, for each solution, the
+  iterations, the problems of the stages solved in the forward and backward
+  passes, the backward and forward values and the cuts moved and removed
 
 - `smspp_svm_solver` prints the bias of the trained model after the two
   bounds, with all its digits, so that the models of two solvers can be
@@ -24,6 +88,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the tools use `smspp_terminate()` of the core, with which each aborts with
+  a message when `std::terminate()` is called with no exception, e.g., by the
+  destructor of a `std::thread` that can still be joined, where rethrowing
+  the null exception crashed
+
 - the configuration of `investmentblock_solver` stabilizes the master by a
   trust region and solves the inner Block by the simplex of HiGHS: with the
   proximal master, whose QP HiGHS does not solve reliably, and the interior
@@ -32,6 +101,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `smspp_design_converter` links on Windows, where the DLL of netCDF-C++
   does not export the type objects such as `netCDF::ncString`
+
+- the examples of `--help` call each tool by the name it is installed with,
+  e.g. `smspp_mcfblock_solver`, rather than by the old one, which is only a
+  link
 
 ## [0.9.0] - 2026-11-03
 
@@ -651,7 +724,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First test release.
 
-[Unreleased]: https://gitlab.com/smspp/tools/-/compare/0.9.0...develop
+[Unreleased]: https://gitlab.com/smspp/tools/-/compare/0.10.0...develop
+[0.10.0]: https://gitlab.com/smspp/tools/-/compare/0.9.0...0.10.0
 [0.9.0]: https://gitlab.com/smspp/tools/-/compare/0.8.0...0.9.0
 [0.8.0]: https://gitlab.com/smspp/tools/-/compare/0.7.1...0.8.0
 [0.7.1]: https://gitlab.com/smspp/tools/-/compare/0.7.0...0.7.1

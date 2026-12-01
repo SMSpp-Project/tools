@@ -1,0 +1,21 @@
+% The colouring of the map of the 6 mainland states and territories of
+% Australia with 3 colours, in FlatZinc: two that share a border have
+% different colours. The search assigns the states in this order, each the
+% smallest colour that is left; the problem has 6 solutions.
+var 1..3: wa;
+var 1..3: nt;
+var 1..3: sa;
+var 1..3: q;
+var 1..3: nsw;
+var 1..3: v;
+constraint int_ne(wa, nt);
+constraint int_ne(wa, sa);
+constraint int_ne(nt, sa);
+constraint int_ne(nt, q);
+constraint int_ne(sa, q);
+constraint int_ne(sa, nsw);
+constraint int_ne(sa, v);
+constraint int_ne(q, nsw);
+constraint int_ne(nsw, v);
+solve :: int_search([wa, nt, sa, q, nsw, v], input_order, indomain_min,
+                    complete) satisfy;

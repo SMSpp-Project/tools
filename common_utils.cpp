@@ -24,14 +24,17 @@
 /*--------------------------------------------------------------------------*/
 
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <list>
 #include <set>
 #include <sstream>
 
-#if defined( __APPLE__ )
- #include <mach-o/dyld.h>  // for _NSGetExecutablePath()
+#ifdef SMSPP_TOOL_CONFIG_DIR
+ #define BOOST_DLL_USE_STD_FS
+ #include <boost/dll/runtime_symbol_info.hpp>  // program_location()
 #endif
 
 #include <Block.h>
@@ -65,22 +68,23 @@ using namespace SMSpp_di_unipi_it;
  * component hangs probing the GPU topology via XOpenDisplay(), the MPI
  * runtime can hang on startup spinning on futex / X11 sockets.
  *
- * To make every tool work out-of-the-box, we pre-seed safe defaults with
- * setenv(..., 0): the third argument is "overwrite = false", so any user
- * who has already exported UCX_TLS / OMPI_MCA_* / HWLOC_COMPONENTS (e.g.
- * on an HPC cluster with a real fabric) keeps full control. This is
- * executed before main() via a static initializer; it is the same
- * mechanism used by tests/common_utils.cpp.                              */
+ * To make every tool work out-of-the-box, we pre-seed safe defaults for
+ * the variables that are not set yet, so any user who has already exported
+ * UCX_TLS / OMPI_MCA_* / HWLOC_COMPONENTS (e.g. on an HPC cluster with a
+ * real fabric) keeps full control. This is executed before main() via a
+ * static initializer; it is the same mechanism used by
+ * tests/common_utils.cpp. */
 
 namespace {
 
 void set_default_env( const char * name , const char * value ) {
-#ifdef _WIN32
- if( std::getenv( name ) == nullptr )
-  _putenv_s( name , value );
-#else
- setenv( name , value , 0 );
-#endif
+ if( std::getenv( name ) )
+  return;
+ // putenv(), which POSIX and the C library of Windows have under this
+ // name, keeps the string itself, which hence lives as long as the process
+ static auto & entries = * new std::list< std::string >;
+ entries.push_back( std::string( name ) + "=" + value );
+ putenv( entries.back().data() );
 }
 
 struct SmsppMpiSafeEnvInit {
@@ -172,7 +176,7 @@ std::string help =
  "  -n, --nc4problem <file>         write nc4 problem on file\n"
  "  -D, --dryrun                    skip the compute() call\n"
  "  -v[N], --verbose[=N]            verbose output (0 = silent, 1 = basic,\n"
- "                                  2 = debug, with the Solver logs and the\n"
+ "                                  2 = debug, with the logs and the\n"
  "                                  parameters of the Solvers of the Block,\n"
  "                                  3 = those of the sub-Blocks' Solvers"
  " too);\n"
@@ -467,22 +471,6 @@ void process_args( int argc , char ** argv )
 
 /*--------------------------------------------------------------------------*/
 
-void smspp_terminate( void ) {
- std::cerr << "Uncaught exception in executing SMS++:\n";
- try {
-  std::rethrow_exception( std::current_exception() );
- }
- catch( const std::exception & e ) {
-  std::cerr << "\tException type: " << typeid( e ).name() << "\n";
-  std::cerr << "\tException message: " << e.what() << "\n";
- } catch( ... ) {
-  std::cerr << "\tUnknown exception" << std::endl;
- }
- std::abort(); // or exit(1)
- }
-
-/*--------------------------------------------------------------------------*/
-
 Block * get_Block( const std::string & b_file )
 {
  auto block = Block::deserialize( b_file );
@@ -504,19 +492,24 @@ Block * get_Block( const std::string & b_file , const std::string & classname ,
  if( ( ! b_file.empty() ) && ( b_file.back() == ']' ) )
   return( get_Block( b_file ) );
 
- // a netCDF file starts with "CDF" (classic) or "\x89HDF" (netCDF-4)
+ // a netCDF file starts with "CDF" (classic) or "\x89HDF" (netCDF-4); a
+ // file that does not exist may still be the stem of a native format made
+ // of several files, as <file>.nod, .arc, .mut and .sup of Mnetgen
  const auto fn = resolve_with_prefix( block_prefix , b_file );
  std::ifstream in( fn , std::ios::binary );
- if( ! in ) {
-  std::cerr << exe << ": cannot open " << fn << std::endl;
-  exit( 1 );
+ if( in ) {
+  char magic[ 4 ] = { 0 , 0 , 0 , 0 };
+  in.read( magic , 4 );
+  in.close();
+  if( ( std::string( magic , 3 ) == "CDF" ) ||
+      ( std::string( magic + 1 , 3 ) == "HDF" ) )
+   return( get_Block( b_file ) );
   }
- char magic[ 4 ] = { 0 , 0 , 0 , 0 };
- in.read( magic , 4 );
- in.close();
- if( ( std::string( magic , 3 ) == "CDF" ) ||
-     ( std::string( magic + 1 , 3 ) == "HDF" ) )
-  return( get_Block( b_file ) );
+ else
+  if( classname.empty() ) {
+   std::cerr << exe << ": cannot open " << fn << std::endl;
+   exit( 1 );
+   }
 
  // a native format: the Block is created and load()-ed from the file
  if( classname.empty() ) {
@@ -530,7 +523,14 @@ Block * get_Block( const std::string & b_file , const std::string & classname ,
             << std::endl;
   exit( 1 );
   }
- block->load( fn , frmt );
+ try {
+  block->load( fn , frmt );
+  }
+ catch( const std::exception & e ) {
+  std::cerr << exe << ": cannot load " << fn << ": " << e.what()
+            << std::endl;
+  exit( 1 );
+  }
  return( block );
  }
 
@@ -651,21 +651,8 @@ std::string installed_config_dir( void )
   static const std::string dir = []() -> std::string {
    // the path of the running executable
    std::error_code ec;
-   std::filesystem::path self;
-   #if defined( _WIN32 )
-    char * p = nullptr;
-    if( ( _get_pgmptr( &p ) == 0 ) && p )
-     self = p;
-   #elif defined( __APPLE__ )
-    uint32_t size = 0;
-    _NSGetExecutablePath( nullptr , &size );
-    std::string buf( size , '\0' );
-    if( _NSGetExecutablePath( buf.data() , &size ) == 0 )
-     self = buf.c_str();
-   #else
-    self = std::filesystem::read_symlink( "/proc/self/exe" , ec );
-   #endif
-   if( self.empty() )
+   std::filesystem::path self = boost::dll::program_location( ec );
+   if( ec || self.empty() )
     return( std::string() );
 
    // resolve the links first, so that a link to the executable (as the ones
