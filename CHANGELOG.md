@@ -57,6 +57,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `sddp_solver` prints, and writes the Solution, the State and the cuts,
+  on the first MPI rank only, as `SDDPSolver` does: every rank printed the
+  outcome and wrote the same files, and then failed on them; it also prints
+  the statuses `kLowPrecision` and `kCurveCross` (backward and forward
+  values crossed before the required accuracy) of `SDDPSolver`, and the
+  number of any other, where it printed nothing, and it warns when the
+  dimension `NumSubBlocksPerStage` of the file overrides `-n`
+
 - a native format made of several files, as Mnetgen (`<file>.nod`, `.arc`,
   `.mut` and `.sup`) for `mmcfblock_solver -f m <file>`, is read although
   `<file>` itself does not exist, and an instance that `load()` cannot read

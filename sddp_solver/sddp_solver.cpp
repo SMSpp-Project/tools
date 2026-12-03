@@ -48,7 +48,8 @@
  * sub-Blocks for each stage. This option must be provided in order to solve
  * multiple scenarios in parallel. In this case, the number of scenarios that
  * are solved in parallel is n (assuming n is not larger than the number of
- * scenarios).
+ * scenarios). A file that has the dimension NumSubBlocksPerStage overrides
+ * -n [see SDDPBlock::deserialize()], and the tool warns when it does.
  *
  * The -B and -S options are only considered if the given netCDF file is a
  * BlockFile. The -B option specifies either a BlockConfig, applied to every
@@ -157,6 +158,7 @@ std::string cut_processing_sconf_file {};
 
 long scenario_id = 0;
 long num_sub_blocks_per_stage = 1;
+bool num_sub_blocks_given = false;  // -n is on the command line
 long number_simulations = 1;
 long initial_solution_stage = -1;
 bool simulation_mode = false;
@@ -227,6 +229,7 @@ static bool process_specific_arg( int opt )
              }
             return( true );
   case 'n': num_sub_blocks_per_stage = get_long_option();
+            num_sub_blocks_given = true;
             if( num_sub_blocks_per_stage <= 0 ) {
              std::cout << "number of sub-Blocks per stage must be a "
                        << "positive integer" << std::endl;
@@ -252,6 +255,28 @@ std::string get_cut_processing_solver_config_filepath()
 // eliminate the redundant cuts of every PolyhedralFunction of the SDDPBlock,
 // if requested: the removal is delegated to the PolyhedralFunctionBlock that
 // owns each function ( reached via its Observer )
+
+/// warns if the NumSubBlocksPerStage of the file has overridden -n
+
+static void check_num_sub_blocks( const SDDPBlock * sddp_block )
+{
+ if( ( ! num_sub_blocks_given ) ||
+     ( sddp_block->get_num_sub_blocks_per_stage() ==
+       Block::Index( num_sub_blocks_per_stage ) ) )
+  return;
+
+ #ifdef USE_MPI
+  if( boost::mpi::communicator().rank() != 0 )
+   return;
+ #endif
+
+ std::cerr << "warning: the file has NumSubBlocksPerStage = "
+           << sddp_block->get_num_sub_blocks_per_stage()
+           << ", which overrides -n " << num_sub_blocks_per_stage
+           << std::endl;
+ }
+
+/*--------------------------------------------------------------------------*/
 
 void process_cuts( SDDPBlock * sddp_block )
 {
@@ -637,6 +662,18 @@ void show_status( Index status )
  case( SDDPSolver::kStopIter ) :
   std::cout << "Terminated due to iter limit" << std::endl;
   break;
+
+ case( SDDPSolver::kLowPrecision ) :
+  std::cout << "A solution found, but not provably optimal" << std::endl;
+  break;
+
+ case( SDDPSolver::kCurveCross ) :
+  std::cout << "Backward and forward values crossed before reaching the "
+            << "required accuracy" << std::endl;
+  break;
+
+ default:
+  std::cout << "Terminated with status " << status << std::endl;
   }
  }
 
@@ -718,20 +755,35 @@ void solve( SDDPBlock * sddp_block )
 
  print_solver_parameters( sddp_block );
 
+ // under MPI every rank solves, but only the first one prints and writes
+ // the files, as SDDPSolver itself does
+ #ifdef USE_MPI
+  const bool root = ( boost::mpi::communicator().rank() == 0 );
+ #else
+  const bool root = true;
+ #endif
+
  // solve the stochastic problem - - - - - - - - - - - - - - - - - - - - - - -
  if( ! dryrun ) {
   auto status = solver->compute();
-  show_status( status );
-  show_solve( 0 , solver , status );
+  if( root ) {
+   show_status( status );
+   show_solve( 0 , solver , status );
+   }
 
   // and again with each new set of scenarios
   for( Index k = 0 ; k < resolve_filenames.size() ; ++k ) {
    read_new_scenarios( sddp_block , resolve_filenames[ k ] );
    status = solver->compute();
-   show_status( status );
-   show_solve( k + 1 , solver , status );
+   if( root ) {
+    show_status( status );
+    show_solve( k + 1 , solver , status );
+    }
    }
   }
+
+ if( ! root )
+  return;
 
  // write final Solution, if required - - - - - - - - - - - - - - - - - - - -
  write_final_Solution( sddp_block );
@@ -829,6 +881,7 @@ void process_prob_file( const netCDF::NcFile & file )
   auto sddp_block = new SDDPBlock;
   sddp_block->set_num_sub_blocks_per_stage( num_sub_blocks_per_stage );
   sddp_block->deserialize( block_group );
+  check_num_sub_blocks( sddp_block );
 
   // Configure block
   auto block_config_group = problem_group.getGroup( "BlockConfig" );
@@ -909,6 +962,7 @@ void process_block_file( const netCDF::NcFile & file )
   auto sddp_block = new SDDPBlock;
   sddp_block->set_num_sub_blocks_per_stage( num_sub_blocks_per_stage );
   sddp_block->deserialize( block_description.second );
+  check_num_sub_blocks( sddp_block );
 
   // Configure the SDDPBlock
   configure_Blocks( sddp_block , block_config );
@@ -1037,6 +1091,7 @@ void multiple_simulations( const netCDF::NcFile & file )
    auto sddp_block = new SDDPBlock;
    sddp_block->set_num_sub_blocks_per_stage( num_sub_blocks_per_stage );
    sddp_block->deserialize( block_description.second );
+   check_num_sub_blocks( sddp_block );
 
    const bool set_initial_state = ( initial_solution_stage >= 0 ) &&
     ( initial_solution_stage < sddp_block->get_time_horizon() );
