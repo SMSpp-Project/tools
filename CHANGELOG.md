@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `par_build_test` of `mssb_solver` takes by `-B` the BlockConfig that the
+  MultiStageStochasticBlock gets before it is de-serialized, e.g.,
+  `config/MSSBBCfg-par.txt`, which builds its inner Blocks on 8 threads,
+  and by `-g N` the threads that generate their abstract representation,
+  no longer the environment variables `MSSB_PAR_BUILD` and `MSSB_PAR_GEN`
+
 - with `-v3` the Solvers registered to the sub-Blocks log too, e.g., those
   of the subproblems of a Benders or Lagrangian decomposition, whose log
   nothing showed, as `-v3` already prints their parameters
