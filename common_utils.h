@@ -289,8 +289,11 @@ Block * get_Block( const std::string & b_file , const std::string & classname ,
 
 /*--------------------------------------------------------------------------*/
 /// get Block from group
+/** \p f, if not nullptr, is called on the Block before it is deserialized
+ * [see Block::new_Block( netCDF::NcGroup )]. */
 
-Block * get_Block( const netCDF::NcGroup & group );
+Block * get_Block( const netCDF::NcGroup & group ,
+                   std::function< void( Block * ) > * f = nullptr );
 
 /*--------------------------------------------------------------------------*/
 /// gets a Configuration from a Configuration file
@@ -413,11 +416,19 @@ void get_all( const std::string & b_file , const std::string & bc_file ,
 
 /*--------------------------------------------------------------------------*/
 /**get Block from group, BlockConfig and BlockSolverConfig from files,
- * configure all */
+ * configure all
+ *
+ * If \p bc_first is true, the BlockConfig is also applied to the Block
+ * before it is deserialized, for a Block that reads it there (say, the
+ * MultiStageStochasticBlock, which builds its inner Blocks on the threads
+ * that the BlockConfig says): of a "meta" BlockConfig, the entry of the
+ * classname() of the Block, or "*". It is applied after as well, which
+ * leaves the same BlockConfig, hence a Block that does not read it in
+ * deserialize() is configured as with \p bc_first == false. */
 
 void get_all( const netCDF::NcGroup & group , const std::string & bc_file ,
               const std::string & bsc_file , Block * & block ,
-              Configuration * & s_config );
+              Configuration * & s_config , bool bc_first = false );
 
 /*--------------------------------------------------------------------------*/
 /// get Block, BlockConfig and BlockSolverConfig from group, configure all

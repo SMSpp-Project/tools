@@ -32,6 +32,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `mssb_solver` applies the BlockConfig of `-B` to the
+  MultiStageStochasticBlock also before it is de-serialized, through the
+  argument `f` of `Block::new_Block( netCDF::NcGroup )`, so that its extra
+  Configuration builds the inner Blocks in parallel:
+  `config/InnerBCfg-par.txt`, i.e., `InnerBCfg.txt` plus `MSSBBCfg-par.txt`,
+  builds them on 8 threads; `get_all()` of `common_utils` does so when its
+  new argument `bc_first` is true, of a "meta" BlockConfig with the entry of
+  the classname() of the Block, and applies the BlockConfig after as well,
+  so that the other tools, which leave it false, are unchanged
+
 - `par_build_test` of `mssb_solver` takes by `-B` the BlockConfig that the
   MultiStageStochasticBlock gets before it is de-serialized, e.g.,
   `config/MSSBBCfg-par.txt`, which builds its inner Blocks on 8 threads,

@@ -536,9 +536,10 @@ Block * get_Block( const std::string & b_file , const std::string & classname ,
 
 /*--------------------------------------------------------------------------*/
 
-Block * get_Block( const netCDF::NcGroup & group )
+Block * get_Block( const netCDF::NcGroup & group ,
+                   std::function< void( Block * ) > * f )
 {
- auto block = Block::new_Block( group );
+ auto block = Block::new_Block( group , nullptr , f );
  if( ! block ) {
   std::cerr << "Error: group does not contain a valid Block" << std::endl;
   exit( 1 );
@@ -803,11 +804,24 @@ void get_all( const std::string & b_file , const std::string & bc_file ,
 
 void get_all( const netCDF::NcGroup & group , const std::string & bc_file ,
 	      const std::string & bsc_file , Block * & block ,
-	      Configuration * & s_config )
+	      Configuration * & s_config , bool bc_first )
 {
  require_solver_config( bsc_file );  // -S mandatory, -B optional (see above)
- block = get_Block( group );
  auto b_config = get_config( bc_file );
+
+ // a copy of the BlockConfig is applied to the Block before deserialize(),
+ // the Block having no sub-Block yet, and the BlockConfig itself after
+ std::function< void( Block * ) > pre = [ b_config ]( Block * b ) {
+  if( auto bc = dynamic_cast< BlockConfig * >( b_config ) ) {
+   auto cbc = bc->clone();
+   cbc->apply( b );
+   delete cbc;
+   }
+  else
+   config_Block( b , b_config , nullptr );
+  };
+
+ block = get_Block( group , ( bc_first && b_config ) ? & pre : nullptr );
  s_config = get_config( bsc_file );
  config_Block( block , b_config , s_config );
  delete b_config;

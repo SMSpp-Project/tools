@@ -454,7 +454,12 @@ MiniZinc, which needs the MiniZinc bundle [see
 
 ### MultiStageStochasticBlock solver
 
-`mssb_solver` does not add any command-line options to the basic ones.
+`mssb_solver` does not add any command-line options to the basic ones. It
+applies the BlockConfig of `-B` to the MultiStageStochasticBlock also before
+de-serializing it, which is when the extra Configuration of its BlockConfig
+has the inner Blocks built on that many threads (EXPERIMENTAL):
+`-B InnerBCfg-par.txt`, i.e., `InnerBCfg.txt` plus `MSSBBCfg-par.txt` for the
+MultiStageStochasticBlock, builds them on 8 threads.
 
 ### The `chgcfg` utility
 

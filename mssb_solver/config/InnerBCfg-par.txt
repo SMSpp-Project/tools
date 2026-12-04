@@ -1,0 +1,24 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -  InnerBCfg-par.txt  - - - - - - - - - - - - - -
+#
+# The "meta"-BlockConfig InnerBCfg.txt with, in addition, the BlockConfig of
+# the MultiStageStochasticBlock itself (MSSBBCfg-par.txt), which has its
+# inner Blocks built on 8 threads when it is de-serialized (EXPERIMENTAL):
+# mssb_solver applies it before the de-serialization, so that
+#
+#   mssb_solver -B InnerBCfg-par.txt instance.nc4
+#
+# builds the MultiStageStochasticBlock in parallel.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*InnerBCfg.txt +
+
+1  # the number of elements of the map that are added or changed
+
+MultiStageStochasticBlock *MSSBBCfg-par.txt
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - -  END InnerBCfg-par.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -32,7 +32,10 @@
  * every MultiStageStochasticBlock; while the -S option specifies a
  * BlockSolverConfig file for every MultiStageStochasticBlock. If each of
  * these options is not provided when the given netCDF file is a BlockFile,
- * then default configurations are considered.
+ * then default configurations are considered. The BlockConfig is applied to
+ * the MultiStageStochasticBlock before it is de-serialized as well, so that
+ * its extra Configuration can have the inner Blocks built in parallel, as
+ * config/InnerBCfg-par.txt does.
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -113,7 +116,9 @@ void process_block_file( const netCDF::NcFile & file )
  for( auto & b : blocks ) {  // for each Block descriptor
   Block * block;
   Configuration * s_config;
-  get_all( b.second , bconf_file , sconf_file , block , s_config );
+  // the BlockConfig is applied before the de-serialization as well, which
+  // is when the MultiStageStochasticBlock reads its threads
+  get_all( b.second , bconf_file , sconf_file , block , s_config , true );
 
   if( ! dynamic_cast< MultiStageStochasticBlock * >( block ) ) {
    std::cout << "Error: " << b.first
@@ -157,7 +162,10 @@ int main( int argc , char ** argv )
   "      solve the deterministic equivalent with a :MILPSolver\n"
   "  smspp_mssb_solver -c myconfig/ instance.nc4\n"
   "      use the Configuration files in myconfig/, e.g. a modified copy\n"
-  "      of the installed ones\n";
+  "      of the installed ones\n"
+  "  smspp_mssb_solver -B InnerBCfg-par.txt instance.nc4\n"
+  "      build the inner Blocks on 8 threads (EXPERIMENTAL), the\n"
+  "      BlockConfig being applied before the de-serialization\n";
 
  // Configuration files live in config/ by default; an explicit -c overrides
  // this. Default -B / -S so a plain run needs neither: InnerBCfg.txt is the
