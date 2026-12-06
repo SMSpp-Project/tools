@@ -15,8 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   variables and of a horizon of 10 steps, and prints the plan, or the
   counts of the operators, of each Solver, HiGHS by default; `solve_all()`
   and `solve_Block_file()` take a function called after each Solver
-- `sddp_solver` links PlanningBlock when the build has it, so that it
-  solves an SDDPBlock whose stages are planning tasks
+- `sddp_solver` and `tssb_solver` link PlanningBlock when the build has it,
+  so that they solve an SDDPBlock whose stages are planning tasks and a
+  TwoStageStochasticBlock whose scenarios are
 
 - `cspblock_solver`, the solver of CSPBlock, which reads it from an SMS++
   netCDF file or from the FlatZinc of `CSPBlock::load()`, the search of the

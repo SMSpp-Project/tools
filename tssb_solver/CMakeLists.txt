@@ -6,6 +6,7 @@ if (NOT hasParent)
     find_package(UCBlock)
     find_package(TwoStageStochasticBlock)
     find_package(MultiStageStochasticBlock)
+    find_package(PlanningBlock)
     # Solvers
     find_package(LagrangianDualSolver)
     find_package(BendersDecompositionSolver)
@@ -35,6 +36,11 @@ if (TARGET SMS++::UCBlock AND
     if (TARGET SMS++::MultiStageStochasticBlock)
         target_link_libraries(tssb_solver PRIVATE
                               SMS++::MultiStageStochasticBlock)
+    endif ()
+
+    # the scenarios of a stochastic planning task are PlanningBlock
+    if (TARGET SMS++::PlanningBlock)
+        target_link_libraries(tssb_solver PRIVATE SMS++::PlanningBlock)
     endif ()
 
     if (TARGET SMS++::LagrangianDualSolver)
