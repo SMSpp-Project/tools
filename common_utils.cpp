@@ -1021,7 +1021,8 @@ void print_solver_parameters( const std::vector< Block * > & roots )
 
 int solve_all( Block * block ,
                const std::function< bool( void ) > & is_writer ,
-               bool write_solution )
+               bool write_solution ,
+               const std::function< void( Solver * ) > & after )
 {
  // load initial Solution, if provided - - - - - - - - - - - - - - - - - - - -
  int retval = 0;
@@ -1098,6 +1099,9 @@ int solve_all( Block * block ,
      if( cdas->has_dual_solution() )
       cdas->get_dual_solution();
     }
+
+   if( after )
+    after( solver );
    }
 
   // only the writer writes, once all have retrieved the solution- - - - - -

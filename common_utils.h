@@ -494,11 +494,15 @@ inline void print_solver_parameters( Block * block ) {
  * the Solvers have been asked for their solution (under MPI, by rank 0
  * only); the final Solution is not written at all if \p write_solution is
  * false, which is the case when it has to be taken from another Block than
- * \p block, e.g., the one \p block has been assembled around. */
+ * \p block, e.g., the one \p block has been assembled around. If given,
+ * \p after is called with each Solver once it has computed and its bounds
+ * have been printed, e.g., to print what the solution means for the
+ * Block. */
 
 int solve_all( Block * block ,
                const std::function< bool( void ) > & is_writer = {} ,
-               bool write_solution = true );
+               bool write_solution = true ,
+               const std::function< void( Solver * ) > & after = {} );
 
 /*--------------------------------------------------------------------------*/
 /// writes a new nc4 problem using the Block and its Configuration(s)
@@ -517,11 +521,15 @@ void write_nc4problem( Block * block ,
  * -B and -S, writes the problem back if -n is given, solves it with all the
  * Solver(s) and cleans up; returns the exit status of the tool. If given,
  * \p prepare is called on the Block between its BlockConfig and its
- * BlockSolverConfig, i.e., before any Solver is registered to it. */
+ * BlockSolverConfig, i.e., before any Solver is registered to it, and
+ * \p report on the Block and each Solver once it has computed [see
+ * solve_all()]. */
 
 template< class B >
 int solve_Block_file( const std::string & classname , bool native = true ,
-                      const std::function< void( B * ) > & prepare = {} )
+                      const std::function< void( B * ) > & prepare = {} ,
+                      const std::function< void( B * , Solver * ) > &
+                      report = {} )
 {
  Block * block = get_Block( filename , native ? classname : std::string() ,
                             input_format );
@@ -550,7 +558,10 @@ int solve_Block_file( const std::string & classname , bool native = true ,
 
  std::cout.setf( std::ios::scientific , std::ios::floatfield );
  std::cout << std::setprecision( 8 );
- solve_all( block );
+ std::function< void( Solver * ) > after;
+ if( report )
+  after = [ & ]( Solver * s ) { report( b , s ); };
+ solve_all( block , {} , true , after );
 
  cleanup_bsc( block , s_config );
  delete s_config;

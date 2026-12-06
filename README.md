@@ -35,6 +35,11 @@ At the moment we provide:
   MMCFBlock, SingleFlowDCRBlock and CSPBlock, which also read the native text
   formats of their Block
 
+- `planningblock_solver`: the solver of PlanningBlock, which reads a
+  classical planning task from netCDF or from the `output.sas` of Fast
+  Downward, gives it the structure of its BlockConfig and prints the plan,
+  or the counts of the operators, of each Solver
+
 - `design_converter`: converts a file whose Block is in design mode (a
   `UCBlock` whose units or lines carry the design Variable of their
   investment, or a stochastic Block holding such `UCBlock`) into one of
@@ -447,6 +452,23 @@ of CSPBlock is the FlatZincCSPSolver with the CP-SAT of OR-Tools through
 MiniZinc, which needs the MiniZinc bundle [see
 `tools/install_flatzinc_backends.sh` of CSPBlock]; `vstrFlatZincArgs` in its
 `BSCfg.txt` selects Gecode or Chuffed instead.
+
+### PlanningBlock solver
+
+`planningblock_solver` reads a PlanningBlock either from an SMS++ netCDF
+file or from the `output.sas` that the translator of Fast Downward writes
+out of a PDDL task (`fast-downward.py --translate domain.pddl
+problem.pddl`, or the CI job `translate` of PlanningBlock for a whole
+suite of downward-benchmarks). Its BlockConfig gives the PlanningBlock
+its structure: `BCfg.txt`, the default, the counts of the operators with
+no time index, whose continuous relaxation is the state equation
+heuristic; `BCfg-G.txt` the same over the projections on the pairs of
+variables that some operator links, a stronger bound; `BCfg-T.txt` the
+operators of each step over 10 steps, whose integer solution is an optimal
+plan of at most 10 steps. The default BlockSolverConfig is HiGHS on the
+abstract representation of the whole tree; after each Solver, the tool
+prints its plan, in the format of the plans of the IPC, or the counts of
+the operators.
 
 ### TwoStageStochasticBlock solver
 

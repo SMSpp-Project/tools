@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `planningblock_solver`, the solver of PlanningBlock, which reads it from
+  an SMS++ netCDF file or from the `output.sas` of Fast Downward, with the
+  BlockConfig of the state equation (the default), of the pairs of
+  variables and of a horizon of 10 steps, and prints the plan, or the
+  counts of the operators, of each Solver, HiGHS by default; `solve_all()`
+  and `solve_Block_file()` take a function called after each Solver
+
 - `cspblock_solver`, the solver of CSPBlock, which reads it from an SMS++
   netCDF file or from the FlatZinc of `CSPBlock::load()`, the search of the
   instance included, and solves it by default with the FlatZincCSPSolver of
