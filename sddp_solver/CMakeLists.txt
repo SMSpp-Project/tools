@@ -5,6 +5,7 @@ if (NOT hasParent)
     # Blocks
     find_package(UCBlock)
     find_package(SDDPBlock)
+    find_package(PlanningBlock)
     # Solvers
     find_package(LagrangianDualSolver)
     find_package(BundleSolver)
@@ -40,6 +41,10 @@ if (TARGET SMS++::UCBlock AND
 
     if (TARGET SMS++::MILPSolver)
         target_link_libraries(sddp_solver PRIVATE SMS++::MILPSolver)
+    endif ()
+    # the stages of a multistage planning task are PlanningBlock
+    if (TARGET SMS++::PlanningBlock)
+        target_link_libraries(sddp_solver PRIVATE SMS++::PlanningBlock)
     endif ()
 
     # Install
