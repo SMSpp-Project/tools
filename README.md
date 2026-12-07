@@ -127,11 +127,16 @@ make install
 
 ### Build and install with makefile
 
-Some (but not all) the modules have a hand-made makefile that can be
-manually edited and then used with just
+Every tool has a hand-made makefile in its directory, which includes
+`makefile_common` and the makefiles of the modules the tool links (an
+include line can be commented out to drop an optional Solver); with the
+paths of the external libraries set in `extlib/makefile-paths` of the
+umbrella, a tool is built and installed with
 
 ```sh
-cmake --build .
+cd <tool>
+make
+make install
 ```
 
 

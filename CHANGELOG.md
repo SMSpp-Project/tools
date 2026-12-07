@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- the makefiles of `bkblock_solver`, `cflblock_solver`, `cspblock_solver`,
+  `dual_trace`, `mcfblock_solver`, `mmcfblock_solver`,
+  `planningblock_solver`, `sfdcrblock_solver` and `trace`, which link the
+  same modules as their CMakeLists.txt, so that every tool can be built
+  with `make` in its directory
+
 - `planningblock_solver`, the solver of PlanningBlock, which reads it from
   an SMS++ netCDF file or from the `output.sas` of Fast Downward, with the
   BlockConfig of the state equation (the default), of the pairs of

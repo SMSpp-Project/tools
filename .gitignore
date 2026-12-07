@@ -13,6 +13,15 @@ tssb_solver/tssb_solver
 mssb_solver/mssb_solver
 mssb_solver/par_build_test
 chgcfg/chgcfg
+bkblock_solver/bkblock_solver
+cflblock_solver/cflblock_solver
+cspblock_solver/cspblock_solver
+dual_trace/dual_trace
+mcfblock_solver/mcfblock_solver
+mmcfblock_solver/mmcfblock_solver
+planningblock_solver/planningblock_solver
+sfdcrblock_solver/sfdcrblock_solver
+trace/trace
 
 # Generic run output
 *.lp
