@@ -446,7 +446,7 @@ void invest( InvestmentBlock * investment_block )
  // Optimize
  auto investment_solver = investment_block->get_registered_solvers().front();
 
- if( sol_verbose )
+ if( sol_verbose && ( verbosity_level > 0 ) )  // -v0 is silent
   investment_solver->set_log( &std::cout );
 
  // set initial Solution, if provided - - - - - - - - - - - - - - - - - - - -
@@ -782,6 +782,9 @@ void process_block_file( const netCDF::NcFile & file )
 
   solver_config->apply( investment_block );
 
+  if( writeprob )
+   write_nc4problem( investment_block , given_block_config , solver_config );
+
   // Set the output stream for the log of the inner Solvers
 
   for( auto investment_function : investment_functions )
@@ -834,7 +837,7 @@ int main( int argc , char ** argv )
  docopt_args =
   "  <file>    SMS++ netCDF file (.nc4) holding an InvestmentBlock: a Block\n"
   "            file, or a problem file, whose own configuration is then\n"
-  "            used and -B and -S are ignored\n";
+  "            used: -S is ignored, and -B only reaches the inner Block\n";
  docopt_examples =
   "  smspp_investmentblock_solver instance.nc4\n"
   "      solve with the default configuration\n"

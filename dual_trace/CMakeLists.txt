@@ -33,7 +33,8 @@ if (TARGET SMS++::BundleSolver AND TARGET SMS++::SubGradSolver
 
     smspp_install(dual_trace)
     smspp_install_data(dual_trace
-                       "traces of the dual solvers for opt-playground")
+                       "traces of the dual solvers for opt-playground"
+                       CONFIG_BY_PATH)
 
 endif ()
 

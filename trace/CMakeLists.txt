@@ -24,7 +24,8 @@ if (TARGET SMS++::SATBlock AND TARGET SMS++::MILPSolver
                                         SMS++::BranchAndXSolver)
 
     smspp_install(trace)
-    smspp_install_data(trace "traces of the search of the Solver")
+    smspp_install_data(trace "traces of the search of the Solver"
+            CONFIG_BY_PATH)
 
 endif ()
 

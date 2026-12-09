@@ -1302,6 +1302,15 @@ int main( int argc , char ** argv )
 
  process_args( argc , argv , process_specific_arg );
 
+ // a model is trained many times over (folds, grid, repetitions), and the
+ // options that refer to one compute() of one Solver have no meaning here
+ if( dryrun || writeprob || output_solution || ( ! sol_input.empty() ) ||
+     ( ! state_in_file.empty() ) || ( ! state_out_file.empty() ) ) {
+  std::cerr << exe << ": -D, -n, -o, -I, -a and -b are not available in "
+               "this tool" << std::endl;
+  return( 1 );
+  }
+
  auto svm = read_SVMBlock();
 
  // the kernel of the command line, if any, replaces the one of the file; the

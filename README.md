@@ -12,7 +12,7 @@
 A set of tools and examples that use SMS++ library and other modules.
 At the moment we provide:
 
-- `block_solver`: a generic Block solver with some example input files
+- `block_solver`: a generic Block solver, for any Block in a netCDF file
 
 - `ucblock_solver`: a UCBlock solver
 
@@ -164,7 +164,7 @@ Options:
   -I, --inputsol <file>           input Solution
   -O, --outputsol <file>          output Solution
   -C, --outsolcfg <file>          output Solution Configuration
-  -o, --output-solution           output the solutions
+  -o, --output-solution           print the solution after each compute
   -n, --nc4problem <file>         write nc4 problem on file
   -D, --dryrun                    skip the compute() call
   -v[N], --verbose[=N]            verbose output (0 = silent, 1 = basic,
@@ -179,7 +179,10 @@ With `-v2` the tool prints, before solving, the value each parameter of
 the Solvers of the Block has actually been given, along with its default;
 with `-v3` it does the same for the Solvers of all the sub-Blocks, those
 identical to each other printed once with their number. Together with `-D`
-this checks a configuration without solving anything.
+this checks a configuration without solving anything. A Solver writes its
+log only if its own verbosity asks for one: the HiGHSMILPSolver of the
+installed configurations has `intLogVerb 0`, which has to be raised in the
+BlockSolverConfig for `-v2` to show its log.
 
 See the [`examples`](ucblock_solver/examples) directory for sample
 input files and configurations.
@@ -198,7 +201,9 @@ up relative to the `-c` prefix. For `sddp_solver`, `tssb_solver` and
 | `investmentblock_solver` | `InnerBCfg.txt`                       | `BSPar.txt`    |
 | `ucblock_solver`         | `InnerBCfg.txt`                       | `BSCfg.txt`    |
 | `block_solver`           | `BCfg.txt`                            | `BSCfg.txt`    |
-| `mcfblock_solver` and the other four | `BCfg.txt`                | `BSCfg.txt`    |
+| `mcfblock_solver` and the other five | `BCfg.txt`                | `BSCfg.txt`    |
+| `planningblock_solver`   | `BCfg.txt`                            | `BSCfg.txt`    |
+| `svm_solver`             | `SVMCfg.txt`                          | `SVMSCfg.txt`  |
 
 For `sddp_solver` the default `-B` is the "meta" BlockConfig `SDDPBCfg.txt`,
 dispatched to the Blocks of the inner Block of each stage, which linearises
@@ -246,8 +251,10 @@ cd ucblock_solver         && ucblock_solver examples/Bus_Test.nc4 -c config/
 cd investmentblock_solver && investmentblock_solver InvestmentBlockBus.nc4 -c config/ -p examples/
 ```
 
-`block_solver` is generic: it needs an explicit `-B`/`-S` matching the Block in
-the file, e.g. `block_solver <file>.nc4 -B <BlockConfig> -S <BlockSolverConfig>`.
+`block_solver` is generic and has no configuration of its own: the `BCfg.txt`
+and `BSCfg.txt` of the table are looked up in the current directory or under
+`-c`, and are otherwise given by `-B` and `-S`, matching the Block in the
+file, e.g. `block_solver <file>.nc4 -B <BlockConfig> -S <BlockSolverConfig>`.
 
 ### Block solver
 
@@ -280,6 +287,9 @@ The input netCDF file can be a problem file or a block file:
 
 - for a block file, `-S` gives the BlockSolverConfig of the InvestmentBlock
   and `-B` its BlockConfig, by default `BSPar.txt` and `InnerBCfg.txt`.
+
+The log of the Solver of the InvestmentBlock is printed from `-v1` on,
+those of the Solvers of the inner Blocks always.
 
 Everything the InvestmentBlock and its InvestmentFunction receive comes from
 the configuration files. `-B` is typically a "meta"-BlockConfig, a map from a
@@ -323,8 +333,12 @@ SDDPBlock or by setting the initial state parameter of SDDPGreedySolver.
 `sddp_solver` adds the following command-line options to the basic ones:
 
 ```sh
-  -d, --output-dir                directory where solutions are written
-  -e, --eliminate-redundant-cuts  eliminate given redundant cuts
+  -d, --output-dir <dir>          directory where solution and cuts files
+                                  are written
+  -e, --eliminate-redundant-cuts <file>
+                                  remove the redundant cuts of the
+                                  PolyhedralFunctions, by the Solver of
+                                  the BlockSolverConfig in <file>
   -l, --load-cuts <file>          load cuts from a file
   -n, --num-blocks <number>       number of sub-Blocks per stage
   -i, --scenario <index>          the index of the scenario
@@ -353,6 +367,12 @@ attribute "filename" in the input netCDF file.
 The `-s` option indicates whether a simulation must be performed. If this
 option is used, then the SDDPBlock is solved using the
 SDDPGreedySolver. Otherwise, the SDDPBlock is solved by the SDDPSolver.
+The default `SDDPSCfg.txt` attaches the SDDPSolver, hence a simulation also
+needs `-S BSCfg-sim.txt`, or `-S SDDPSCfg-greedy-LD.txt` with the stages
+solved by LagrangianDualSolver. `SDDPSCfg-LD.txt` needs CPLEX, whose
+CPXMILPSolver `BSPar-LD.txt` attaches to each stage next to the
+LagrangianDualSolver. The logs of the SDDPSolver and of the Solvers of the
+stages are always printed, whatever `-v`.
 
 In simulation mode (i.e., when the `-s` option is used), the `-i` option
 specifies the index of the scenario for which the problem must be solved. The
@@ -477,7 +497,14 @@ the operators.
 
 ### TwoStageStochasticBlock solver
 
-`tssb_solver` does not add any command-line options to the basic ones.
+`tssb_solver` adds `-k` (`--benders`), which solves the Benders form of the
+problem of a Block file, i.e., the here-and-now Variable in the master
+problem and the scenarios in the subproblems, by the
+BendersDecompositionSolver of `-S TSSBSCfg-BDS.txt` (HiGHS in the master
+problem and in the subproblems); `--mpi-procs N`,
+which launches the tool under `mpirun` with N processes unless it is
+already under MPI; and `--mpi-worker`, which the processes started by
+`mpirun` receive so that they do not launch it again.
 
 ### MultiStageStochasticBlock solver
 
@@ -487,6 +514,15 @@ de-serializing it, which is when the extra Configuration of its BlockConfig
 has the inner Blocks built on that many threads (EXPERIMENTAL):
 `-B InnerBCfg-par.txt`, i.e., `InnerBCfg.txt` plus `MSSBBCfg-par.txt` for the
 MultiStageStochasticBlock, builds them on 8 threads.
+
+### SVMBlock solver
+
+`svm_solver` trains the model many times over (the folds of the
+cross-validation, the points of the grid, the repetitions), which is why
+the options that concern one `compute()` of one Solver (`-D`, `-n`, `-o`,
+`-I`, `-a` and `-b`) are refused; `--help` lists its own options.
+`SVMSCfg-liblinear.txt` and `SVMSCfg-libsvm.txt` train by LIBLINEAR and by
+LIBSVM instead of the SMOSolver of `SVMSCfg.txt`.
 
 ### The `chgcfg` utility
 

@@ -74,6 +74,10 @@
 
 #include <set>
 
+#if __has_include( <SMS++_toolsConfig.h> )
+ #include <SMS++_toolsConfig.h>
+#endif
+
 /*--------------------------------------------------------------------------*/
 /*-------------------------------- USING -----------------------------------*/
 /*--------------------------------------------------------------------------*/
@@ -719,11 +723,59 @@ static bool convert_Block( const netCDF::NcGroup & src , netCDF::NcGroup dst )
 /*-------------------------------- MAIN ------------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+static void usage( std::ostream & os , const char * exe )
+{
+ os << "Usage: " << exe << " <input file> <output file>" << std::endl
+    << "  or:  " << exe << " -h | --help" << std::endl
+    << "  or:  " << exe << " -V | --version" << std::endl;
+ }
+
+static void docopt( const char * exe )
+{
+ usage( std::cout , exe );
+ std::cout
+   << std::endl
+   << "Writes in <output file> the Block of <input file>, a Block file or a\n"
+      "problem file, with each Block in design mode converted into an\n"
+      "InvestmentBlock: the design Variable of its units and lines become\n"
+      "the assets of the InvestmentBlock, with the cost and the bounds of\n"
+      "the design. A Block not in design mode is written as it is. A\n"
+      "refused conversion leaves no <output file>.\n"
+      "\n"
+      "Options:\n"
+      "  -h, --help     print this help\n"
+      "  -V, --version  print the SMS++ tools version and exit\n"
+      "\n"
+      "Examples:\n"
+      "  smspp_design_converter design.nc4 investment.nc4\n"
+      "\n"
+      "Exit status:\n"
+      "  0 if the output file is written, nonzero otherwise."
+   << std::endl;
+ }
+
+/*--------------------------------------------------------------------------*/
+
 int main( int argc , char ** argv )
 {
+ if( argc == 2 ) {
+  const std::string opt( argv[ 1 ] );
+  if( ( opt == "-h" ) || ( opt == "--help" ) ) {
+   docopt( argv[ 0 ] );
+   return( 0 );
+   }
+  if( ( opt == "-V" ) || ( opt == "--version" ) ) {
+   #ifdef SMSpp_tools_VERSION
+   std::cout << "SMS++ tools version " << SMSpp_tools_VERSION << std::endl;
+   #else
+   std::cout << "SMS++ tools version not available" << std::endl;
+   #endif
+   return( 0 );
+   }
+  }
+
  if( argc != 3 ) {
-  std::cerr << "Usage: " << argv[ 0 ] << " <input file> <output file>"
-            << std::endl;
+  usage( std::cerr , argv[ 0 ] );
   return( 1 );
   }
 

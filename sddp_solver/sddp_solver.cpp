@@ -190,9 +190,12 @@ const std::vector< option > my_long_opts = {
   };
 
 const std::string my_help =
- "  -d, --output-dir                directory where solution and cuts files\n"
+ "  -d, --output-dir <dir>          directory where solution and cuts files\n"
  "                                  are written\n"
- "  -e, --eliminate-redundant-cuts  eliminate given redundant cuts\n"
+ "  -e, --eliminate-redundant-cuts <file>\n"
+ "                                  remove the redundant cuts of the\n"
+ "                                  PolyhedralFunctions, by the Solver of\n"
+ "                                  the BlockSolverConfig in <file>\n"
  "  -l, --load-cuts <file>          load cuts from a file\n"
  "  -n, --num-blocks <number>       number of sub-Blocks per stage\n"
  "  -i, --scenario <index>          the index of the scenario\n"
