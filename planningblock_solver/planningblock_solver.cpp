@@ -93,8 +93,8 @@ int main( int argc , char ** argv )
   "      an optimal plan of at most 10 steps\n"
   "  smspp_planningblock_solver -B BCfg-G.txt output.sas\n"
   "      the bound over the projections on the pairs of variables\n"
-  "  smspp_planningblock_solver -n output.sas\n"
-  "      also write the problem in output_problem.nc4\n";
+  "  smspp_planningblock_solver -n output.nc4 output.sas\n"
+  "      also write the problem in output.nc4\n";
 
  process_args( argc , argv );
 

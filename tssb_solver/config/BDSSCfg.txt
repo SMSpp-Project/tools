@@ -1,0 +1,73 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - -   BDSSCfg.txt - - - - - - - - - - - - - - - -
+#
+# A txt description of the BlockSolverConfig of the subproblems of the
+# BendersDecompositionSolver of TSSBSCfg-BDS.txt, solved as LP by the dual
+# simplex of HiGHS, with no presolve, so that an infeasible subproblem gives
+# its Farkas ray
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+BlockSolverConfig     # exact type of the Configuration object
+
+0  # the BlockSolverConfig is not a "differential" one
+
+1  # number of (the names of) Solver in this BlockSolverConfig
+# now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
+HiGHSMILPSolver  # name of Solver
+
+1  # number of ComputeConfig in this BlockSolverConfig
+
+# now all the ComputeConfig
+# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# ComputeConfig of the HiGHSMILPSolver
+
+ComputeConfig # exact type of the ComputeConfig object
+
+0  # f_diff == 0 ==> all non-provided parameters are set to the default value
+   # f_diff == 1 ==> all non-provided parameters are not changed
+
+5  # number of integer parameters
+
+# now all the integer parameters
+intLogVerb           0  # log verbosity of the MILPSolver
+threads              1  # one thread
+intRelaxIntVars      1  # solve the continuous (LP) relaxation
+simplex_strategy     1  # dual simplex
+intThrowReducedCostException 0  # a Variable at its bounds does not throw
+
+1  # number of double parameters
+
+# now all the double parameters
+dblRelAcc         1e-9  # relative accuracy required to solution
+
+2  # number of string parameters
+
+# now all the string parameters
+solver         simplex  # the simplex, which the strategy above selects
+presolve           off  # or an infeasible subproblem gives no Farkas ray
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+*  # [none]
+
+# end of 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+# end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - -   END BDSSCfg.txt - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

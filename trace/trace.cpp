@@ -180,8 +180,9 @@ void docopt( const char * exe )
       "  -V, --version  print the SMS++ tools version and exit\n"
       "\n"
       "Examples:\n"
-      "  smspp_trace australia.cnf ColBSCfg.txt australia australia.json\n"
-      "      writes australia-1.jsonl, ... (run in trace/config)\n"
+      "  smspp_trace instance.cnf ColBSCfg.txt instance\n"
+      "      writes instance-1.jsonl, ..., one for each Solver of\n"
+      "      ColBSCfg.txt (run in trace/config)\n"
       "\n"
       "Exit status:\n"
       "  0 if all the traces are written, nonzero otherwise."
@@ -333,6 +334,9 @@ int main( int argc , char ** argv )
    block->get_objective_sense() == Objective::eMin;
 
   auto bsc = get_blocksolverconfig( argv[ 2 ] );
+  if( ! bsc )
+   throw( std::invalid_argument( std::string( argv[ 2 ] ) +
+				 ": not a BlockSolverConfig" ) );
   bsc->apply( block );
 
   std::string code = "smspp tools";

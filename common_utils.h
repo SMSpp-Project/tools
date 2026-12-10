@@ -442,6 +442,16 @@ void get_all( const netCDF::NcGroup & group , Block * & block ,
 void print_status( int status );
 
 /*--------------------------------------------------------------------------*/
+/// prints the values of the ColVariable of the Block and of its sub-Block
+/** Prints, for each group of Variable of the Block and then recursively of
+ * its sub-Block, a line with the path of the Block, the name of the group
+ * (its index if it has none) and the values of its ColVariable; this is
+ * what -o shows after each compute(). */
+
+void print_var_solution( const Block * block ,
+			 const std::string & path = {} );
+
+/*--------------------------------------------------------------------------*/
 /// get and set the initial Solution
 
 void get_initial_Solution( Block * block );

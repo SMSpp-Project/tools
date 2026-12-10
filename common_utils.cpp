@@ -39,6 +39,8 @@
 
 #include <Block.h>
 #include <BlockSolverConfig.h>
+#include <ColVariable.h>
+#include <Group.h>
 #include <Solution.h>
 
 #include "common_utils.h"
@@ -172,7 +174,7 @@ std::string help =
  "  -I, --inputsol <file>           input Solution\n"
  "  -O, --outputsol <file>          output Solution\n"
  "  -C, --outsolcfg <file>          output Solution Configuration\n"
- "  -o, --output-solution           output the solutions\n"
+ "  -o, --output-solution           print the solution after each compute\n"
  "  -n, --nc4problem <file>         write nc4 problem on file\n"
  "  -D, --dryrun                    skip the compute() call\n"
  "  -v[N], --verbose[=N]            verbose output (0 = silent, 1 = basic,\n"
@@ -797,6 +799,8 @@ void get_all( const std::string & b_file , const std::string & bc_file ,
  auto b_config = get_config( bc_file );
  s_config = get_config( bsc_file );
  config_Block( block , b_config , s_config );
+ if( writeprob )
+  write_nc4problem( block , b_config , s_config );
  delete b_config;
  }
 
@@ -824,6 +828,8 @@ void get_all( const netCDF::NcGroup & group , const std::string & bc_file ,
  block = get_Block( group , ( bc_first && b_config ) ? & pre : nullptr );
  s_config = get_config( bsc_file );
  config_Block( block , b_config , s_config );
+ if( writeprob )
+  write_nc4problem( block , b_config , s_config );
  delete b_config;
  }
 
@@ -849,6 +855,8 @@ void get_all( const netCDF::NcGroup & group , Block * & block ,
 					   group.getGroup( "BlockSolver" ) );
 
  config_Block( block , b_config , s_config );
+ if( writeprob )
+  write_nc4problem( block , b_config , s_config );
  delete b_config;
  }
 
@@ -880,6 +888,28 @@ void print_status( int status )
   }
 
  std::cout << ")" << std::endl;
+ }
+
+/*--------------------------------------------------------------------------*/
+
+void print_var_solution( const Block * block , const std::string & path )
+{
+ const std::string here = path.empty() ? block->classname() :
+                          path + "/" + block->classname();
+ Index g = 0;
+ block->for_each_variable_group( [ & ]( const BaseGroup & group ) {
+   std::cout << here << " "
+             << ( group.get_name().empty() ? std::to_string( g ) :
+                                              group.get_name() ) << ":";
+   group.for_each_as< ColVariable >( []( ColVariable & var ) {
+     std::cout << " " << var.get_value(); } );
+   std::cout << std::endl;
+   ++g;
+   } );
+
+ Index k = 0;
+ for( auto inner : block->get_nested_Blocks() )
+  print_var_solution( inner , here + "[" + std::to_string( k++ ) + "]" );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1087,6 +1117,16 @@ int solve_all( Block * block ,
    std::cout << "Upper bound = " << ub << std::endl;
    std::cout << "Lower bound = " << lb << std::endl;
    std::cout.precision( prec );
+
+   if( output_solution ) {  // display the solution
+    if( solver->has_var_solution() ) {
+     solver->get_var_solution();
+     std::cout << "Solution:" << std::endl;
+     print_var_solution( block );
+     }
+    else
+     std::cout << "No solution has been found" << std::endl;
+    }
 
    if( ! sol_output.empty() ) {
     if( solver->has_var_solution() )

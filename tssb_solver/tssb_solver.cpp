@@ -402,7 +402,9 @@ int main( int argc , char ** argv )
   "      master problem needs CPLEX or Gurobi\n"
   "  smspp_tssb_solver -k -S TSSBSCfg-BDS.txt instance.nc4\n"
   "      solve the Benders form of the problem with the\n"
-  "      BendersDecompositionSolver of TSSBSCfg-BDS.txt\n"
+  "      BendersDecompositionSolver of TSSBSCfg-BDS.txt, whose master\n"
+  "      problem and subproblems are solved by HiGHS, the subproblems as\n"
+  "      LP: with integer Variable in the scenarios, a lower bound\n"
   "  smspp_tssb_solver -c myconfig/ instance.nc4\n"
   "      use the Configuration files in myconfig/, e.g. a modified copy\n"
   "      of the installed ones\n";

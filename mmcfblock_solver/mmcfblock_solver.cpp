@@ -73,9 +73,9 @@ int main( int argc , char ** argv )
   "  smspp_mmcfblock_solver -c myconfig/ instance.dat\n"
   "      use the Configuration files in myconfig/, e.g. a modified copy\n"
   "      of the installed ones\n"
-  "  smspp_mmcfblock_solver -k 24 -B NDCfg.txt -S NDSCfg.txt p33.dat\n"
+  "  smspp_mmcfblock_solver -k 24 p33.dat\n"
   "      solve the network design problem of the instance, opening at\n"
-  "      most 24 arcs, with the formulation of NDCfg.txt\n";
+  "      most 24 arcs, with the default configuration\n";
  add_format_option(
   "                                  s = Canad [default], c = PPRN,\n"
   "                                  m = Mnetgen (<file>.nod, .arc, .mut and\n"

@@ -45,8 +45,8 @@ int main( int argc , char ** argv )
   "  smspp_cspblock_solver instance.fzn\n"
   "      solve with the default configuration, i.e., with the CP-SAT of\n"
   "      OR-Tools through MiniZinc\n"
-  "  smspp_cspblock_solver -n instance.fzn\n"
-  "      also write the problem in instance_problem.nc4\n"
+  "  smspp_cspblock_solver -n instance.nc4 instance.fzn\n"
+  "      also write the problem in instance.nc4\n"
   "  smspp_cspblock_solver -c myconfig/ instance.fzn\n"
   "      use the Configuration files in myconfig/, e.g. a modified copy\n"
   "      of the installed ones\n";

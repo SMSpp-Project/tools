@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `tssb_solver/config` holds `TSSBSCfg-BDS.txt`, with `BDSMCfg.txt` and
+  `BDSSCfg.txt`, the BendersDecompositionSolver of `-k` with HiGHS in the
+  master problem and in the subproblems, which its `--help` names
+- `-o` prints, after each `compute()`, the values of the ColVariable of the
+  Block and of its sub-Blocks [see `print_var_solution()`], in every tool
+  that solves through `solve_all()`
+
 - the makefiles of `bkblock_solver`, `cflblock_solver`, `cspblock_solver`,
   `dual_trace`, `mcfblock_solver`, `mmcfblock_solver`,
   `planningblock_solver`, `sfdcrblock_solver` and `trace`, which link the
@@ -88,6 +95,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   within double quotes, and exits with success or failure only
 
 ### Fixed
+
+- `design_converter` answers `-h`/`--help` and `-V`/`--version`, which
+  help2man asks of every tool to write its man page
+- the examples of the `--help` of `cspblock_solver` and
+  `planningblock_solver` give `-n` its file, and those of
+  `mmcfblock_solver` and `trace` name no file that is not distributed
+- `-n` writes the problem also in `block_solver`, `tssb_solver`,
+  `mssb_solver` and `investmentblock_solver`; `svm_solver` refuses `-D`,
+  `-n`, `-o`, `-I`, `-a` and `-b`, which do not apply to a model trained
+  many times over, instead of ignoring them
+- `trace` says that its second argument is not a BlockSolverConfig, where
+  it crashed; the man pages of `trace` and `dual_trace` no longer promise
+  a `-c` that the two do not have
+- `investmentblock_solver -v0` is silent; its `--help` says that `-B`
+  reaches the inner Block of a problem file, the `--help` of `sddp_solver`
+  gives `-d` and `-e` their argument, and the README the options of
+  `tssb_solver`, the defaults of `planningblock_solver` and `svm_solver`,
+  the configurations that a simulation of `sddp_solver` needs and that
+  `SDDPSCfg-LD.txt` needs CPLEX
+- `ucblock_solver` deletes its BlockConfig
 
 - `sddp_solver` prints, and writes the Solution, the State and the cuts,
   on the first MPI rank only, as `SDDPSolver` does: every rank printed the

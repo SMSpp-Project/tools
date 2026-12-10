@@ -84,8 +84,12 @@ endfunction()
 # Installs the config/ directory of a tool, if any, which the tool uses when
 # -c is not given and no configuration file is found in the current
 # directory, together with the given example files, and generates the man
-# page of the tool from its --help if help2man is available.
+# page of the tool from its --help if help2man is available. A tool with no
+# -c, which reads its configuration files by the path it is given, says so
+# by CONFIG_BY_PATH.
 function(smspp_install_data target_name description)
+    cmake_parse_arguments(PARSE_ARGV 2 arg "CONFIG_BY_PATH" "" "")
+    set(examples ${arg_UNPARSED_ARGUMENTS})
     set(dataDir ${CMAKE_INSTALL_DATADIR}/${modName}/${target_name})
     set(fullDataDir ${CMAKE_INSTALL_FULL_DATADIR}/${modName}/${target_name})
     set(manFilesText "")
@@ -100,16 +104,25 @@ function(smspp_install_data target_name description)
         target_compile_definitions(${target_name} PRIVATE
                 SMSPP_TOOL_CONFIG_DIR="${configRelDir}")
 
-        string(APPEND manFilesText
-                ".TP\n"
-                ".I ${fullDataDir}/config/\n"
-                "the configuration installed with ${target_name}, used when "
-                "\\fB-c\\fR is not given and no configuration file is found "
-                "in the current directory\n")
+        if (arg_CONFIG_BY_PATH)
+            string(APPEND manFilesText
+                    ".TP\n"
+                    ".I ${fullDataDir}/config/\n"
+                    "the configuration installed with ${target_name}, whose "
+                    "files are given by their path or found in the current "
+                    "directory\n")
+        else ()
+            string(APPEND manFilesText
+                    ".TP\n"
+                    ".I ${fullDataDir}/config/\n"
+                    "the configuration installed with ${target_name}, used "
+                    "when \\fB-c\\fR is not given and no configuration "
+                    "file is found in the current directory\n")
+        endif ()
     endif ()
 
-    if (ARGN)
-        install(FILES ${ARGN} DESTINATION ${dataDir}/examples)
+    if (examples)
+        install(FILES ${examples} DESTINATION ${dataDir}/examples)
         string(APPEND manFilesText
                 ".TP\n"
                 ".I ${fullDataDir}/examples/\n"

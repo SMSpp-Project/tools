@@ -220,6 +220,7 @@ int main( int argc , char ** argv )
  // write nc4 problem - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  if( writeprob )
   write_nc4problem( block , b_config , s_config );
+ delete b_config;
 
  // solve - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
  std::cout.setf( std::ios::scientific, std::ios::floatfield );
