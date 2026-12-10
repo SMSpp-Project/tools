@@ -55,6 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the master problem of the bundle of `dual_trace`, primal and with no easy
+  component, is solved by `BDMinQuadSolver`, the `HiGHSMILPSolver` of before
+  commented with its parameters
+
 - `mssb_solver` applies the BlockConfig of `-B` to the
   MultiStageStochasticBlock also before it is de-serialized, through the
   argument `f` of `Block::new_Block( netCDF::NcGroup )`, so that its extra

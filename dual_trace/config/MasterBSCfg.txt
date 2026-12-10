@@ -2,7 +2,7 @@
 # - - - - - - - - - - - - - - MasterBSCfg.txt - - - - - - - - - - - - - - - -
 #
 # The BlockSolverConfig of the master problem of the BundleSolver of
-# BundleCfg.txt: HiGHSMILPSolver, which solves its convex QP, single
+# BundleCfg.txt: BDMinQuadSolver, which solves its convex QP, single
 # threaded so that the traces are the same at every run.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15,7 +15,10 @@ BlockSolverConfig     # exact type of the Configuration object
 1  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-HiGHSMILPSolver       # name of Solver
+# BDMinQuadSolver solves the master; to use the commented HiGHSMILPSolver
+# instead, uncomment it, its parameters and their counts
+BDMinQuadSolver       # name of Solver
+#HiGHSMILPSolver      # name of Solver
 
 1  # number of ComputeConfig in this BlockSolverConfig
 
@@ -28,7 +31,7 @@ ComputeConfig # exact type of the ComputeConfig object
 2  # number of integer parameters
 
 # now all the integer parameters
-intLogVerb      0  # no log of the MILPSolver
+intLogVerb      0  # no log of the Solver
 intMaxThread    1  # single-threaded, so that the trace is reproducible
 
 0  # number of double parameters
