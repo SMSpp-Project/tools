@@ -501,7 +501,8 @@ the operators.
 problem of a Block file, i.e., the here-and-now Variable in the master
 problem and the scenarios in the subproblems, by the
 BendersDecompositionSolver of `-S TSSBSCfg-BDS.txt` (HiGHS in the master
-problem and in the subproblems); `--mpi-procs N`,
+problem and in the subproblems, which are solved as LP, so that the value
+is a lower bound when the scenarios have integer Variable); `--mpi-procs N`,
 which launches the tool under `mpirun` with N processes unless it is
 already under MPI; and `--mpi-worker`, which the processes started by
 `mpirun` receive so that they do not launch it again.
