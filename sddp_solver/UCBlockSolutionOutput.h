@@ -606,12 +606,9 @@ class UCBlockSolutionOutput
   std::ofstream output( get_filepath( filenames[ flow_rate ].name() ) ,
 			open_mode() );
 
-  auto get_flow_rate =
-   []( UnitBlock * block , Index g , Index t ) -> double {
-    if( auto flow_rate = static_cast< HydroUnitBlock * >
-    ( block )->get_flow_rate( g , t ) )
-     return( flow_rate->get_value() );
-    return( 0 );
+  auto get_flow_rate = []( UnitBlock * block , Index g , Index t ) -> double {
+   return(
+     static_cast< HydroUnitBlock * >( block )->get_flow_rate_value( g , t ) );
    };
 
   std::vector< UnitBlock * > unit_blocks;
