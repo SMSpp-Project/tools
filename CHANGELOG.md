@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `investmentblock_solver` and `sddp_solver` read the flow of a
+  `HydroUnitBlock` with `get_flow_rate_value()`, since an arc may not have
+  the flow Variable
 - `mssb_solver` applies the BlockConfig of `-B` to the
   MultiStageStochasticBlock also before it is de-serialized, through the
   argument `f` of `Block::new_Block( netCDF::NcGroup )`, so that its extra
