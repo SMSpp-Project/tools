@@ -61,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   solves keeping the integer `Variable` integer (`MPBCfg-IP.txt`), instead
   of the MILP regime
 
+- the configuration of `cspblock_solver` asks for the CP-SAT of OR-Tools
+  as `cp-sat`, its name in the bundle of MiniZinc from 2.8.6 on, which
+  `FlatZincCSPSolver` passes to an older driver as `com.google.ortools.sat`
+
 - `investmentblock_solver` and `sddp_solver` read the flow of a
   `HydroUnitBlock` with `get_flow_rate_value()`, since an arc may not have
   the flow Variable
