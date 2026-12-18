@@ -55,12 +55,18 @@ include $(MILPSSDR)/makefile-s
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(MCFBkOBJ) $(MCFCSOBJ) $(libMCFClOBJ) $(MCFLEOBJ) \
-	$(MILPSOBJ) $(CMMNUOBJ)
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(MCFCSOBJ) $(libMCFClOBJ) $(MCFLEOBJ) $(MILPSOBJ) $(MCFBkOBJ) \
+	$(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
 MLIB =  $(SMS++LIB) $(MCFBkLIB) $(libMCFClLIB) $(MCFLELIB) $(MILPSLIB)
+
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
 
 $(DIR)/$(NAME): $(DIR)/mcfblock_solver.o $(MOBJ)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)

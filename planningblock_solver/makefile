@@ -62,12 +62,18 @@ include $(BnDSLVSDR)/makefile
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(PBkOBJ) $(MCFCSOBJ) $(libMCFClOBJ) $(BNDSLVOBJ) \
-	$(LgDSLVOBJ) $(BnDSLVOBJ) $(CMMNUOBJ)
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(MCFCSOBJ) $(libMCFClOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) \
+	$(BnDSLVOBJ) $(PBkOBJ) $(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
 MLIB =  $(SMS++LIB) $(PBkLIB) $(libMCFClLIB) $(BNDSLVLIB) $(LgDSLVLIB)
+
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
 
 $(DIR)/$(NAME): $(DIR)/planningblock_solver.o $(MOBJ)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)

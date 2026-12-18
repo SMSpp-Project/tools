@@ -27,29 +27,14 @@ if (TARGET SMS++::CapacitatedFacilityLocationBlock)
     target_link_libraries(cflblock_solver PRIVATE
             SMS++::CapacitatedFacilityLocationBlock)
 
-    if (TARGET SMS++::LagrangianDualSolver)
-        target_link_libraries(cflblock_solver PRIVATE
-                SMS++::LagrangianDualSolver)
-    endif ()
-    # a configuration may ask for LagrangianDualRelaxationSolverML by name,
-    # and the class is in the library of its own that only a build with
-    # Torch has
-    if (TARGET SMS++::LagrangianDualSolverML)
-        target_link_libraries(cflblock_solver PRIVATE
-                SMS++::LagrangianDualSolverML)
-    endif ()
-    if (TARGET SMS++::BundleSolver)
-        target_link_libraries(cflblock_solver PRIVATE
-                SMS++::BundleSolver)
-    endif ()
-    if (TARGET SMS++::BranchAndXSolver)
-        target_link_libraries(cflblock_solver PRIVATE
-                SMS++::BranchAndXSolver)
-    endif ()
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(cflblock_solver PRIVATE
-                SMS++::MILPSolver)
-    endif ()
+    # the Solvers, which a configuration asks for by name (e.g.,
+    # LagrangianDualRelaxationSolverML, in the library of its own that only
+    # a build with Torch has): the factory loads those that are plugins, and
+    # only the static ones are linked [see smspp_link_modules() in
+    # SMSppModule.cmake of SMS++]
+    smspp_link_modules(cflblock_solver LagrangianDualSolver
+                       LagrangianDualSolverML BundleSolver BranchAndXSolver
+                       MILPSolver)
 
     # Install
     smspp_install(cflblock_solver)

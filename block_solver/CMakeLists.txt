@@ -31,39 +31,12 @@ add_executable(block_solver ../common_utils.cpp
 target_include_directories(block_solver PRIVATE ..)
 target_link_libraries(block_solver PRIVATE SMS++::SMS++)
 
-if (TARGET SMS++::MCFBlock)
-    target_link_libraries(block_solver PRIVATE SMS++::MCFBlock)
-endif ()
-if (TARGET SMS++::MMCFBlock)
-    target_link_libraries(block_solver PRIVATE SMS++::MMCFBlock)
-endif ()
-
-# each Block whose module is there, which block_solver reads by the factory
-foreach (block InvestmentBlock UCBlock SDDPBlock TwoStageStochasticBlock)
-    if (TARGET SMS++::${block})
-        target_link_libraries(block_solver PRIVATE SMS++::${block})
-    endif ()
-endforeach ()
-
-if (TARGET SMS++::LagrangianDualSolver)
-    target_link_libraries(block_solver PRIVATE SMS++::LagrangianDualSolver)
-endif ()
-
-if (TARGET SMS++::BundleSolver)
-    target_link_libraries(block_solver PRIVATE SMS++::BundleSolver)
-endif ()
-
-if (TARGET SMS++::MILPSolver)
-    target_link_libraries(block_solver PRIVATE SMS++::MILPSolver)
-endif ()
-
-if (TARGET SMS++::MCFClassSolver)
-    target_link_libraries(block_solver PRIVATE SMS++::MCFClassSolver)
-endif ()
-
-if (TARGET SMS++::MCFLemonSolver)
-    target_link_libraries(block_solver PRIVATE SMS++::MCFLemonSolver)
-endif ()
+# block_solver reads the Block and asks for the Solvers by the factory,
+# which loads the modules that are plugins: only the static ones are linked
+# [see smspp_link_modules() in SMSppModule.cmake of SMS++]
+smspp_link_modules(block_solver MCFBlock MMCFBlock InvestmentBlock UCBlock
+                   SDDPBlock TwoStageStochasticBlock LagrangianDualSolver
+                   BundleSolver MILPSolver MCFClassSolver MCFLemonSolver)
 
 # Install
 smspp_install(block_solver)

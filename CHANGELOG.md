@@ -58,6 +58,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `investmentblock_solver` and `sddp_solver` read the flow of a
   `HydroUnitBlock` with `get_flow_rate_value()`, since an arc may not have
   the flow Variable
+
+- the makefiles of the tools put the objects of the modules in their
+  shared libraries by `SMSppSOlib` of the core, as the `makefile-c` of a
+  module does, so that the classes that wrap an external library are
+  plugins and the tools link none of those libraries [see
+  `lib/makefile-shared` of SMS++]
+
+- `block_solver`, `mcfblock_solver`, `planningblock_solver`,
+  `cflblock_solver` and `svm_solver` link the modules whose classes they
+  ask the factory for by name by `smspp_link_modules()` of the core, i.e.,
+  only where they are static: with the shared libraries those modules are
+  loaded as plugins, so that `block_solver` links the core alone and none
+  of them needs CPLEX, Gurobi, SCIP, HiGHS, StOpt, Torch or LIBSVM to
+  start
 - `mssb_solver` applies the BlockConfig of `-B` to the
   MultiStageStochasticBlock also before it is de-serialized, through the
   argument `f` of `Block::new_Block( netCDF::NcGroup )`, so that its extra

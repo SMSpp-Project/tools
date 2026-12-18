@@ -28,15 +28,12 @@ if (TARGET SMS++::PlanningBlock)
     target_link_libraries(planningblock_solver PRIVATE
             SMS++::PlanningBlock)
 
-    # the Solvers that a configuration may ask for by name, as far as they
-    # are built
-    foreach (solver MILPSolver LagrangianDualSolver BundleSolver
-                    BendersDecompositionSolver MCFClassSolver)
-        if (TARGET SMS++::${solver})
-            target_link_libraries(planningblock_solver PRIVATE
-                    SMS++::${solver})
-        endif ()
-    endforeach ()
+    # the Solvers that a configuration may ask for by name: the factory
+    # loads those that are plugins, and only the static ones are linked [see
+    # smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(planningblock_solver MILPSolver LagrangianDualSolver
+                       BundleSolver BendersDecompositionSolver
+                       MCFClassSolver)
 
     # Install
     smspp_install(planningblock_solver)

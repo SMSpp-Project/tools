@@ -26,20 +26,11 @@ if (TARGET SMS++::MCFBlock)
     target_link_libraries(mcfblock_solver PRIVATE
             SMS++::MCFBlock)
 
-    if (TARGET SMS++::MCFClassSolver)
-        target_link_libraries(mcfblock_solver PRIVATE
-                SMS++::MCFClassSolver)
-    endif ()
-
-    if (TARGET SMS++::MCFLemonSolver)
-        target_link_libraries(mcfblock_solver PRIVATE
-                SMS++::MCFLemonSolver)
-    endif ()
-
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(mcfblock_solver PRIVATE
-                SMS++::MILPSolver)
-    endif ()
+    # the Solvers, which a configuration asks for by name: the factory
+    # loads those that are plugins, and only the static ones are linked [see
+    # smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(mcfblock_solver MCFClassSolver MCFLemonSolver
+                       MILPSolver)
 
     # Install
     smspp_install(mcfblock_solver)

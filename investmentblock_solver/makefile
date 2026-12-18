@@ -72,6 +72,11 @@ MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(InvsBkOBJ) $(UCBckOBJ) $(SDDPBkOBJ) \
 MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(InvsBkLIB) $(UCBckLIB) $(SDDPBkLIB) \
 	$(TSSBkLIB) $(MSSBkLIB)
 
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
 $(DIR)/$(NAME): $(MOBJ) $(DIR)/investmentblock_solver.o
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 

@@ -55,6 +55,11 @@ MOBJ =  $(SMS++OBJ) $(MSSBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(UCBckOBJ) \
 # libraries
 MLIB =  $(SMS++LIB) $(MSSBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB)
 
+# the objects of the modules as their shared libraries, with the classes
+# that wrap an external library in their plugins, as the makefile-c of a
+# module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOlib,M))
+
 $(DIR)/mssb_solver: $(DIR)/mssb_solver.o $(MOBJ)
 	$(CC) -o $(DIR)/mssb_solver $^ $(MLIB) $(SW)
 

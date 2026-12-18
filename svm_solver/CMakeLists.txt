@@ -27,17 +27,11 @@ if (TARGET SMS++::SVMBlock)
     target_include_directories(svm_solver PRIVATE ..)
     target_link_libraries(svm_solver PRIVATE SMS++::SVMBlock)
 
-    if (TARGET SMS++::LagrangianDualSolver)
-        target_link_libraries(svm_solver PRIVATE SMS++::LagrangianDualSolver)
-    endif ()
-
-    if (TARGET SMS++::BundleSolver)
-        target_link_libraries(svm_solver PRIVATE SMS++::BundleSolver)
-    endif ()
-
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(svm_solver PRIVATE SMS++::MILPSolver)
-    endif ()
+    # the Solvers, which a configuration asks for by name: the factory
+    # loads those that are plugins, and only the static ones are linked [see
+    # smspp_link_modules() in SMSppModule.cmake of SMS++]
+    smspp_link_modules(svm_solver LagrangianDualSolver BundleSolver
+                       MILPSolver)
 
     # Install
     smspp_install(svm_solver)
