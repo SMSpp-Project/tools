@@ -113,6 +113,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `investmentblock_solver` writes in the file of `-O` the solution of the
+  Solver, with the inner Blocks solved again at its design, rather than
+  the last point the Solver evaluated
 - `design_converter` answers `-h`/`--help` and `-V`/`--version`, which
   help2man asks of every tool to write its man page
 - the examples of the `--help` of `cspblock_solver` and

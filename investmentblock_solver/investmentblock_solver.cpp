@@ -465,6 +465,17 @@ void invest( InvestmentBlock * investment_block )
   std::cout << "Solver status: " << status << std::endl;
   }
 
+ // the Variables hold the last point the Solver evaluated: they are given
+ // its solution, and the inner Blocks, which hold the solution of the last
+ // evaluation of each InvestmentFunction, are solved again at it
+ if( investment_solver->has_var_solution() ) {
+  investment_solver->get_var_solution();
+  if( ! sol_output.empty() )
+   for( auto investment_function :
+	investment_block->get_investment_functions() )
+    investment_function->compute();
+  }
+
  // write final Solution, if required - - - - - - - - - - - - - - - - - - - -
  write_final_Solution( investment_block );
 
@@ -476,7 +487,6 @@ void invest( InvestmentBlock * investment_block )
    const auto solution_value = investment_solver->get_var_value();
    std::cout << "Solution value: " << std::setprecision( 20 )
 	     << solution_value << std::endl;
-   investment_solver->get_var_solution();
    std::cout << "Solution: " << std::endl;
    const auto & variables = investment_block->get_variables();
    const auto width = std::to_string( variables.size() ).size();
