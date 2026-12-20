@@ -27,25 +27,14 @@ if (TARGET SMS++::UCBlock AND
                    SDDPBlockSolutionOutput.h UCBlockSolutionOutput.h)
     target_compile_features(sddp_solver PUBLIC cxx_std_20)
     target_include_directories(sddp_solver PRIVATE ..)
-    target_link_libraries(sddp_solver PRIVATE
-                          SMS++::UCBlock
-                          SMS++::SDDPBlock)
+    target_link_libraries(sddp_solver PRIVATE SMS++::UCBlock SMS++::SDDPBlock)
 
-    if (TARGET SMS++::LagrangianDualSolver)
-        target_link_libraries(sddp_solver PRIVATE SMS++::LagrangianDualSolver)
-    endif ()
-
-    if (TARGET SMS++::BundleSolver)
-        target_link_libraries(sddp_solver PRIVATE SMS++::BundleSolver)
-    endif ()
-
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(sddp_solver PRIVATE SMS++::MILPSolver)
-    endif ()
-    # the stages of a multistage planning task are PlanningBlock
-    if (TARGET SMS++::PlanningBlock)
-        target_link_libraries(sddp_solver PRIVATE SMS++::PlanningBlock)
-    endif ()
+    # the Solvers and the Blocks of the stages, which a configuration and the
+    # file ask for by name: the factory loads those that are plugins, and only
+    # the static ones are linked [see smspp_link_modules() in SMSppModule.cmake
+    # of SMS++]
+    smspp_link_modules(sddp_solver LagrangianDualSolver BundleSolver
+                       MILPSolver PlanningBlock)
 
     # Install
     smspp_install(sddp_solver)

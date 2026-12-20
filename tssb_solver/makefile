@@ -48,8 +48,9 @@ include $(LgDSLVSDR)/makefile
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(TSSBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(UCBckOBJ) \
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(SMS++OBJ) $(TSSBkOBJ) $(LgDSLVOBJ) $(BNDSLVOBJ) $(UCBckOBJ) \
 	$(CMMNUOBJ)
 
 # libraries
@@ -60,7 +61,13 @@ MLIB =  $(SMS++LIB) $(TSSBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB)
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/tssb_solver: $(DIR)/tssb_solver.o $(MOBJ)
+# the program links the library of the core and those of
+# TwoStageStochasticBlock, which it names, the other Blocks and the Solvers
+# being asked for by name to the factory, which loads their libraries as
+# plugins [see SMSppSOload in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOload,M,$(TSSBkSDR)))
+
+$(DIR)/tssb_solver: $(DIR)/tssb_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/tssb_solver $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

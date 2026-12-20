@@ -55,6 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the `BendersDecompositionSolver` of `tssb_solver/config/TSSBSCfg-BDS.txt`
+  solves its master in the convex regime, by the cutting-plane method of
+  Kelley of the `BundleSolver` of `BDSMCfg.txt`, whose master problem HiGHS
+  solves keeping the integer `Variable` integer (`MPBCfg-IP.txt`), instead
+  of the MILP regime
+
 - `investmentblock_solver` and `sddp_solver` read the flow of a
   `HydroUnitBlock` with `get_flow_rate_value()`, since an arc may not have
   the flow Variable
@@ -71,7 +77,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only where they are static: with the shared libraries those modules are
   loaded as plugins, so that `block_solver` links the core alone and none
   of them needs CPLEX, Gurobi, SCIP, HiGHS, StOpt, Torch or LIBSVM to
-  start
+  start; their makefiles do the same by `SMSppSOload` of the core, which
+  links the library of the core and that of the Block the tool names
+  (none for `block_solver`), the other libraries of the modules being
+  made, with their tables, before the tool and loaded by the factory [see
+  `lib/makefile-shared` of SMS++]
+
+- `tssb_solver`, `mssb_solver`, `sddp_solver`, `investmentblock_solver`
+  and `ucblock_solver` link, with CMake by `smspp_link_modules()` and with
+  the makefiles by `SMSppSOload`, the library of the core and those of the
+  modules whose classes they name, the other Blocks and the Solvers being
+  loaded as plugins; in their makefiles each module comes before those it
+  depends on, whose libraries its own is linked against
+
 - `mssb_solver` applies the BlockConfig of `-B` to the
   MultiStageStochasticBlock also before it is de-serialized, through the
   argument `f` of `Block::new_Block( netCDF::NcGroup )`, so that its extra

@@ -29,36 +29,15 @@ if (TARGET SMS++::UCBlock AND
                                tssb_solver.cpp)
     target_compile_features(tssb_solver PUBLIC cxx_std_20)
     target_include_directories(tssb_solver PRIVATE .. ../ucblock_solver)
-    target_link_libraries(tssb_solver PRIVATE
-                          SMS++::UCBlock
-                          SMS++::TwoStageStochasticBlock)
+    target_link_libraries(tssb_solver PRIVATE SMS++::TwoStageStochasticBlock)
 
-    if (TARGET SMS++::MultiStageStochasticBlock)
-        target_link_libraries(tssb_solver PRIVATE
-                              SMS++::MultiStageStochasticBlock)
-    endif ()
-
-    # the scenarios of a stochastic planning task are PlanningBlock
-    if (TARGET SMS++::PlanningBlock)
-        target_link_libraries(tssb_solver PRIVATE SMS++::PlanningBlock)
-    endif ()
-
-    if (TARGET SMS++::LagrangianDualSolver)
-        target_link_libraries(tssb_solver PRIVATE SMS++::LagrangianDualSolver)
-    endif ()
-
-    if (TARGET SMS++::BundleSolver)
-        target_link_libraries(tssb_solver PRIVATE SMS++::BundleSolver)
-    endif ()
-
-    if (TARGET SMS++::BendersDecompositionSolver)
-        target_link_libraries(tssb_solver PRIVATE
-                              SMS++::BendersDecompositionSolver)
-    endif ()
-
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(tssb_solver PRIVATE SMS++::MILPSolver)
-    endif ()
+    # the Blocks of the scenarios and the Solvers, which the file and a
+    # configuration ask for by name: the factory loads those that are plugins,
+    # and only the static ones are linked [see smspp_link_modules() in
+    # SMSppModule.cmake of SMS++]
+    smspp_link_modules(tssb_solver UCBlock MultiStageStochasticBlock
+                       PlanningBlock LagrangianDualSolver BundleSolver
+                       BendersDecompositionSolver MILPSolver)
 
     # Install
     smspp_install(tssb_solver)

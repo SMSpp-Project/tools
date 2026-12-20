@@ -48,8 +48,9 @@ include $(LgDSLVSDR)/makefile
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(MSSBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(UCBckOBJ) \
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(SMS++OBJ) $(MSSBkOBJ) $(LgDSLVOBJ) $(BNDSLVOBJ) $(UCBckOBJ) \
 	$(CMMNUOBJ)
 
 # libraries
@@ -60,12 +61,18 @@ MLIB =  $(SMS++LIB) $(MSSBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB)
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/mssb_solver: $(DIR)/mssb_solver.o $(MOBJ)
+# the program links the library of the core and those of
+# MultiStageStochasticBlock, which it names, the other Blocks and the Solvers
+# being asked for by name to the factory, which loads their libraries as
+# plugins [see SMSppSOload in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOload,M,$(MSSBkSDR)))
+
+$(DIR)/mssb_solver: $(DIR)/mssb_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/mssb_solver $^ $(MLIB) $(SW)
 
 # par_build_test: construction (de-serialization) micro-benchmark, see
 # par_build_test.cpp; reuses the same objects/libraries as mssb_solver
-$(DIR)/par_build_test: $(DIR)/par_build_test.o $(MOBJ)
+$(DIR)/par_build_test: $(DIR)/par_build_test.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/par_build_test $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

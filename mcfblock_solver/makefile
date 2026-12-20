@@ -68,7 +68,13 @@ MLIB =  $(SMS++LIB) $(MCFBkLIB) $(libMCFClLIB) $(MCFLELIB) $(MILPSLIB)
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/$(NAME): $(DIR)/mcfblock_solver.o $(MOBJ)
+# the program links the library of the core and the one of the Block it
+# names, the Solvers being asked for by name to the factory, which loads
+# their libraries as plugins [see SMSppSOload in lib/makefile-shared of
+# SMS++]
+$(eval $(call SMSppSOload,M,$(MCFBkSDR)))
+
+$(DIR)/$(NAME): $(DIR)/mcfblock_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

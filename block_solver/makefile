@@ -83,10 +83,11 @@ include $(InvsBkSDR)/makefile-s
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(UCBckOBJ) $(SMS++OBJ) $(MCFLEOBJ) \
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(LgDSLVOBJ) $(BNDSLVOBJ) $(UCBckOBJ) $(SMS++OBJ) $(MCFLEOBJ) \
 	$(MCFCSOBJ) $(libMCFClOBJ) $(MCFBkOBJ) $(InvsBkOBJ) \
-	$(SDDPBkOBJ) $(TSSBkOBJ) $(CMMNUOBJ)
+	$(TSSBkOBJ) $(SDDPBkOBJ) $(CMMNUOBJ)
 
 # libraries
 MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB) $(MCFBkLIB) \
@@ -98,7 +99,12 @@ MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB) $(MCFBkLIB) \
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/$(NAME): $(DIR)/block_solver.o $(MOBJ)
+# the program links the library of the core only, the Block and the
+# Solvers being asked for by name to the factory, which loads their
+# libraries as plugins [see SMSppSOload in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOload,M,))
+
+$(DIR)/$(NAME): $(DIR)/block_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

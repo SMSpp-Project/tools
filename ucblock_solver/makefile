@@ -45,8 +45,9 @@ include $(LgDSLVSDR)/makefile
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(UCBckOBJ) $(CMMNUOBJ)
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(SMS++OBJ) $(LgDSLVOBJ) $(BNDSLVOBJ) $(UCBckOBJ) $(CMMNUOBJ)
 
 # libraries
 MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB)
@@ -56,7 +57,13 @@ MLIB =  $(SMS++LIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB)
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/$(NAME): $(DIR)/ucblock_solver.o $(MOBJ)
+# the program links the library of the core and those of UCBlock and
+# LagrangianDualSolver, which it names (the latter with SAVE_TUB), the Solvers
+# being asked for by name to the factory, which loads their libraries as
+# plugins [see SMSppSOload in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOload,M,$(UCBckDIR) $(LgDSLVSDR)))
+
+$(DIR)/$(NAME): $(DIR)/ucblock_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

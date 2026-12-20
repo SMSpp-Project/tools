@@ -2,7 +2,11 @@
 # - - - - - - - - - - - - - - -   BDSMCfg.txt - - - - - - - - - - - - - - - -
 #
 # A txt description of the BlockSolverConfig of the master problem of the
-# BendersDecompositionSolver of TSSBSCfg-BDS.txt, solved as a MILP by HiGHS
+# BendersDecompositionSolver of TSSBSCfg-BDS.txt: a BundleSolver that is the
+# cutting-plane method of Kelley, i.e., no stabilization, the primal master
+# written on the Variable themselves, every subproblem evaluated at each
+# iteration and no cut ever discarded, with the integer Variable kept
+# integer; its master problem is solved by HiGHS as in MPBCfg-IP.txt
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -13,34 +17,44 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # number of (the names of) Solver in this BlockSolverConfig
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
-HiGHSMILPSolver  # name of Solver
+BundleSolver     # name of Solver
 
 1  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
 # 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# ComputeConfig of the HiGHSMILPSolver
+# ComputeConfig of the BundleSolver
 
 ComputeConfig # exact type of the ComputeConfig object
 
 0  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-2  # number of integer parameters
+10  # number of integer parameters
 
 # now all the integer parameters
-intLogVerb           0  # log verbosity of the MILPSolver
-threads              1  # one thread
+intMPStbl         3  # no stabilization: the cutting-plane master
+intMPPrimal       1  # the primal master, the only one that keeps x integer
+intMPV2Form       1  # raw form: the Variable of the master are x itself
+intMaxIter   100000  # max number of iterations for each call
+intLogVerb        0  # log verbosity of the bundle
+intBPar1    1000000  # no cut is ever discarded
+intBPar2     100000  # max bundle size per component
+intBPar3          1  # max n. of items to fetch from Fi() at each iteration
+intBPar4          1  # min n. of items to fetch from Fi() at each iteration
+intIntVars        1  # the integer Variable are kept integer
 
-1  # number of double parameters
+2  # number of double parameters
 
 # now all the double parameters
-dblRelAcc         1e-9  # relative accuracy required to solution
+dblMinNrEvls     -1  # every subproblem at each iteration
+dblRelAcc      1e-8  # relative accuracy required to solution, i.e., the
+                     # gap between the centre and the master
 
-0  # number of string parameters
+1  # number of string parameters
 
 # now all the string parameters
-# [none]
+strMPBSolverCfg  MPBCfg-IP.txt  # BlockSolverConfig of the master problem
 
 0  # number of vector-of-int parameters
 

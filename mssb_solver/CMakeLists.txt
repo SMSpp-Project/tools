@@ -27,22 +27,14 @@ if (TARGET SMS++::UCBlock AND
                                mssb_solver.cpp)
     target_compile_features(mssb_solver PUBLIC cxx_std_20)
     target_include_directories(mssb_solver PRIVATE .. ../ucblock_solver)
-    target_link_libraries(mssb_solver PRIVATE
-                          SMS++::UCBlock
-                          SMS++::TwoStageStochasticBlock
-                          SMS++::MultiStageStochasticBlock)
+    target_link_libraries(mssb_solver PRIVATE SMS++::MultiStageStochasticBlock)
 
-    if (TARGET SMS++::LagrangianDualSolver)
-        target_link_libraries(mssb_solver PRIVATE SMS++::LagrangianDualSolver)
-    endif ()
-
-    if (TARGET SMS++::BundleSolver)
-        target_link_libraries(mssb_solver PRIVATE SMS++::BundleSolver)
-    endif ()
-
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(mssb_solver PRIVATE SMS++::MILPSolver)
-    endif ()
+    # the Blocks of the stages and the Solvers, which the file and a
+    # configuration ask for by name: the factory loads those that are plugins,
+    # and only the static ones are linked [see smspp_link_modules() in
+    # SMSppModule.cmake of SMS++]
+    smspp_link_modules(mssb_solver UCBlock TwoStageStochasticBlock
+                       LagrangianDualSolver BundleSolver MILPSolver)
 
     # Install
     smspp_install(mssb_solver)

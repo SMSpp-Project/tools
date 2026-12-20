@@ -64,7 +64,7 @@ include $(BnDSLVSDR)/makefile
 
 # object files, each module before those it depends on, to which its
 # library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
-MOBJ =  $(MCFCSOBJ) $(libMCFClOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) \
+MOBJ =  $(MCFCSOBJ) $(libMCFClOBJ) $(LgDSLVOBJ) $(BNDSLVOBJ) \
 	$(BnDSLVOBJ) $(PBkOBJ) $(SMS++OBJ) $(CMMNUOBJ)
 
 # libraries
@@ -75,7 +75,13 @@ MLIB =  $(SMS++LIB) $(PBkLIB) $(libMCFClLIB) $(BNDSLVLIB) $(LgDSLVLIB)
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/$(NAME): $(DIR)/planningblock_solver.o $(MOBJ)
+# the program links the library of the core and the one of the Block it
+# names, the Solvers being asked for by name to the factory, which loads
+# their libraries as plugins [see SMSppSOload in lib/makefile-shared of
+# SMS++]
+$(eval $(call SMSppSOload,M,$(PBkSDR)))
+
+$(DIR)/$(NAME): $(DIR)/planningblock_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

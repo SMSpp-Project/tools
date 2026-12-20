@@ -34,27 +34,13 @@ if (TARGET SMS++::InvestmentBlock AND TARGET SMS++::UCBlock AND
                           SMS++::InvestmentBlock SMS++::UCBlock
                           SMS++::SDDPBlock)
 
-    if (TARGET SMS++::TwoStageStochasticBlock)
-        target_link_libraries(investmentblock_solver PRIVATE
-                              SMS++::TwoStageStochasticBlock)
-    endif ()
-
-    if (TARGET SMS++::MultiStageStochasticBlock)
-        target_link_libraries(investmentblock_solver PRIVATE
-                              SMS++::MultiStageStochasticBlock)
-    endif ()
-
-    if (TARGET SMS++::LagrangianDualSolver)
-        target_link_libraries(investmentblock_solver PRIVATE SMS++::LagrangianDualSolver)
-    endif ()
-
-    if (TARGET SMS++::BundleSolver)
-        target_link_libraries(investmentblock_solver PRIVATE SMS++::BundleSolver)
-    endif ()
-
-    if (TARGET SMS++::MILPSolver)
-        target_link_libraries(investmentblock_solver PRIVATE SMS++::MILPSolver)
-    endif ()
+    # the Solvers and the other Blocks, which a configuration and the file ask
+    # for by name: the factory loads those that are plugins, and only the
+    # static ones are linked [see smspp_link_modules() in SMSppModule.cmake of
+    # SMS++]
+    smspp_link_modules(investmentblock_solver TwoStageStochasticBlock
+                       MultiStageStochasticBlock LagrangianDualSolver
+                       BundleSolver MILPSolver)
 
     # Install
     smspp_install(investmentblock_solver)

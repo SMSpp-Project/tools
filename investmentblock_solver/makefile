@@ -64,9 +64,10 @@ include $(LgDSLVSDR)/makefile
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(BNDSLVOBJ) $(LgDSLVOBJ) $(InvsBkOBJ) $(UCBckOBJ) $(SDDPBkOBJ) \
-	$(TSSBkOBJ) $(MSSBkOBJ) $(CMMNUOBJ)
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(LgDSLVOBJ) $(BNDSLVOBJ) $(InvsBkOBJ) $(UCBckOBJ) $(MSSBkOBJ) \
+	$(TSSBkOBJ) $(SDDPBkOBJ) $(CMMNUOBJ)
 
 # libraries
 MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(InvsBkLIB) $(UCBckLIB) $(SDDPBkLIB) \
@@ -77,7 +78,14 @@ MLIB =  $(BNDSLVLIB) $(LgDSLVLIB) $(InvsBkLIB) $(UCBckLIB) $(SDDPBkLIB) \
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/$(NAME): $(MOBJ) $(DIR)/investmentblock_solver.o
+# the program links the library of the core and those of InvestmentBlock,
+# UCBlock, SDDPBlock and StochasticBlock, which it names, the other Blocks and
+# the Solvers being asked for by name to the factory, which loads their
+# libraries as plugins [see SMSppSOload in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOload,M,$(InvsBkSDR) $(UCBckDIR) $(SDDPBkSDR) \
+	$(StcBlkSDR)))
+
+$(DIR)/$(NAME): $(MOBJ) $(DIR)/investmentblock_solver.o | $(MPLUGINS)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

@@ -3,8 +3,9 @@
 #
 # A txt description of a BlockSolverConfig for the Benders form of a TSSBlock
 # (option -k of tssb_solver), to be solved by a BendersDecompositionSolver
-# whose master problem is solved as a MILP by BDSMCfg.txt and whose
-# subproblems are solved as LP by BDSSCfg.txt, both with HiGHS
+# whose master problem is solved by the cutting-plane method of Kelley of
+# BDSMCfg.txt and whose subproblems are solved as LP by BDSSCfg.txt, both
+# with HiGHS
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -31,7 +32,8 @@ ComputeConfig # exact type of the ComputeConfig object
 2  # number of integer parameters
 
 # now all the integer parameters
-int_BDSlv_Regime   1  # 0 = convex master, 1 = MILP master
+int_BDSlv_Regime   0  # the master is solved by the BundleSolver of
+                      # BDSMCfg.txt
 int_BDSlv_Restore  1  # 0 = the reformulation stays, 1 = the Block is given
                       # back as it was
 

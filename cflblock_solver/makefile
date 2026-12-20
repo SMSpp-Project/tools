@@ -49,8 +49,9 @@ include $(BAXSLVSDR)/makefile-s
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(CFLBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(BAXSLVOBJ) \
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(SMS++OBJ) $(CFLBkOBJ) $(LgDSLVOBJ) $(BNDSLVOBJ) $(BAXSLVOBJ) \
 	$(CMMNUOBJ)
 
 # libraries
@@ -61,7 +62,13 @@ MLIB =  $(SMS++LIB) $(CFLBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(BAXSLVLIB)
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
 
-$(DIR)/$(NAME): $(DIR)/cflblock_solver.o $(MOBJ)
+# the program links the library of the core and the one of the Block it
+# names, the Solvers being asked for by name to the factory, which loads
+# their libraries as plugins [see SMSppSOload in lib/makefile-shared of
+# SMS++]
+$(eval $(call SMSppSOload,M,$(CFLBkSDR)))
+
+$(DIR)/$(NAME): $(DIR)/cflblock_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/$(NAME) $^ $(MLIB) $(SW)
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -

@@ -48,8 +48,9 @@ include $(UCBckDIR)/lib/makefile
 
 # main module (linking phase) - - - - - - - - - - - - - - - - - - - - - - - -
 
-# object files
-MOBJ =  $(SMS++OBJ) $(SDDPBkOBJ) $(BNDSLVOBJ) $(LgDSLVOBJ) $(UCBckOBJ) \
+# object files, each module before those it depends on, to which its
+# library is linked [see SMSppSOlib in lib/makefile-shared of SMS++]
+MOBJ =  $(SMS++OBJ) $(SDDPBkOBJ) $(LgDSLVOBJ) $(BNDSLVOBJ) $(UCBckOBJ) \
 	$(CMMNUOBJ)
 
 # libraries
@@ -59,6 +60,12 @@ MLIB =  $(SMS++LIB) $(SDDPBkLIB) $(BNDSLVLIB) $(LgDSLVLIB) $(UCBckLIB)
 # that wrap an external library in their plugins, as the makefile-c of a
 # module has them [see SMSppSOlib in lib/makefile-shared of SMS++]
 $(eval $(call SMSppSOlib,M))
+
+# the program links the library of the core and those of SDDPBlock,
+# StochasticBlock and UCBlock, which it names, the Solvers being asked for by
+# name to the factory, which loads their libraries as plugins [see SMSppSOload
+# in lib/makefile-shared of SMS++]
+$(eval $(call SMSppSOload,M,$(SDDPBkSDR) $(StcBlkSDR) $(UCBckDIR)))
 
 # dependencies: every .o from its .cpp + every recursively included .h- - - -
 
@@ -75,7 +82,7 @@ MH =    $(SMS++H) $(SDDPBkH) $(BNDSLVH) $(LgDSLVH) $(UCBckH) $(CMMNUH) \
 $(DIR)/sddp_solver.o: $(DIR)/sddp_solver.cpp $(MH)
 	$(CC) -c $(DIR)/sddp_solver.cpp -o $@ $(MINC) $(SW)
 
-$(DIR)/sddp_solver: $(DIR)/sddp_solver.o $(MOBJ)
+$(DIR)/sddp_solver: $(DIR)/sddp_solver.o $(MOBJ) | $(MPLUGINS)
 	$(CC) -o $(DIR)/sddp_solver $^ $(MLIB) -I.. $(SW)
 
 ############################ End of makefile #################################
