@@ -55,9 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `design_converter` refuses a unit in design mode whose
-  `ConstraintsWeight`, the new name of `VariableWeight`, is not 1, and
-  still reads the old name in an older file
+- breaking: `design_converter` refuses a unit in design mode whose
+  `ConstraintsWeight`, the new name of `VariableWeight`, is not 1
 
 - the `BendersDecompositionSolver` of `tssb_solver/config/TSSBSCfg-BDS.txt`
   solves its master in the convex regime, by the cutting-plane method of
