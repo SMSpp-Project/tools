@@ -349,10 +349,10 @@ static Designs ucblock_designs( const netCDF::NcGroup & uc )
    if( scalar( g , datum , 1 ) != 1 )
     refuse( "has a " + std::string( datum ) + " other than 1, which the "
             "investment would overwrite" );
-  // the copies of the unit, which serialize() writes as the weight of its
-  // Variable [see UnitBlock::replicate()]
-  if( attribute( g , "VariableWeight" , 1 ) != 1 )
-   refuse( "has a VariableWeight other than 1, i.e., copies, which the "
+  // the copies of the unit, which serialize() writes as its constraints
+  // weight [see UnitBlock::replicate()]
+  if( attribute( g , "ConstraintsWeight" , 1 ) != 1 )
+   refuse( "has a ConstraintsWeight other than 1, i.e., copies, which the "
            "investment would overwrite" );
 
   if( type == "IntermittentUnitBlock" ) {

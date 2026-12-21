@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- breaking: `design_converter` refuses a unit in design mode whose
+  `ConstraintsWeight`, the new name of `VariableWeight`, is not 1
+
 - the `BendersDecompositionSolver` of `tssb_solver/config/TSSBSCfg-BDS.txt`
   solves its master in the convex regime, by the cutting-plane method of
   Kelley of the `BundleSolver` of `BDSMCfg.txt`, whose master problem HiGHS
@@ -134,6 +137,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   within double quotes, and exits with success or failure only
 
 ### Fixed
+
+- `ucblock_solver` is configured also in a build without
+  LagrangianDualSolver, which it links only when the build has it, since
+  the program names it only with `SAVE_TUB`
 
 - `investmentblock_solver` writes in the file of `-O` the solution of the
   Solver, with the inner Blocks solved again at its design, rather than
