@@ -135,6 +135,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ucblock_solver` is configured also in a build without
+  LagrangianDualSolver, which it links only when the build has it, since
+  the program names it only with `SAVE_TUB`
+
 - `investmentblock_solver` writes in the file of `-O` the solution of the
   Solver, with the inner Blocks solved again at its design, rather than
   the last point the Solver evaluated

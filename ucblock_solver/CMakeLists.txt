@@ -23,8 +23,14 @@ if (TARGET SMS++::UCBlock)
     add_executable(ucblock_solver ../common_utils.cpp
                                   ucblock_solver.cpp)
     target_include_directories(ucblock_solver PRIVATE ..)
-    target_link_libraries(ucblock_solver PRIVATE SMS++::UCBlock
-                          SMS++::LagrangianDualSolver)
+    target_link_libraries(ucblock_solver PRIVATE SMS++::UCBlock)
+
+    # LagrangianDualSolver, which the program names only with SAVE_TUB, when
+    # the build has it
+    if (TARGET SMS++::LagrangianDualSolver)
+        target_link_libraries(ucblock_solver PRIVATE
+                              SMS++::LagrangianDualSolver)
+    endif ()
 
     # the Solvers, which a configuration asks for by name: the factory loads
     # those that are plugins, and only the static ones are linked [see
