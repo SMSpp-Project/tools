@@ -477,9 +477,15 @@ of CSPBlock is the FlatZincCSPSolver with the CP-SAT of OR-Tools through
 MiniZinc, which needs the MiniZinc bundle [see
 `tools/install_flatzinc_backends.sh` of CSPBlock]. Its `BSCfg.txt` reads the
 ComputeConfig that CSPBlock installs,
-`<datadir>/CSPBlock/config/FlatZincCfg.txt`, by a path relative to its own
-directory, which leads to it both in the source tree and in the installed
-one; an override of it in `BSCfg.txt` selects Gecode or Chuffed by
+`<datadir>/CSPBlock/config/FlatZincCfg.txt`, as
+`../../../CSPBlock/config/FlatZincCfg.txt`; like every file named in a
+configuration file, this path is relative to the `-c` prefix (by default
+the installed `config/` of the tool), not to the file that names it, and
+from that `config/` it leads to the file both in the source tree and in the
+installed one. A private configuration given by `-c myconfig/` thus needs
+its `BSCfg.txt` to name `FlatZincCfg.txt` by a path relative to
+`myconfig/` (or an absolute one), or a copy of `FlatZincCfg.txt` at that
+place; an override of it in `BSCfg.txt` selects Gecode or Chuffed by
 `vstrFlatZincArgs`, or sets a time limit.
 
 ### PlanningBlock solver

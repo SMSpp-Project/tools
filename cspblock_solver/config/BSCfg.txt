@@ -22,10 +22,11 @@ FlatZincCSPSolver     # name of Solver
 1  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
-# the ComputeConfig of the backend installed with CSPBlock, found from this
-# directory both in the source tree of SMS++ and in the installed one, in
-# which it is <datadir>/CSPBlock/config/FlatZincCfg.txt; with -c, it is to
-# be given by the path that leads there, or by one of a copy
+# the ComputeConfig of the backend installed with CSPBlock, by a path that
+# is relative to the -c prefix (by default this directory, the installed
+# config/ of the tool), and that leads to it both in the source tree of
+# SMS++ and in the installed one, <datadir>/CSPBlock/config/; with another
+# -c, it is to be the path from that prefix, or an absolute one
 *../../../CSPBlock/config/FlatZincCfg.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
