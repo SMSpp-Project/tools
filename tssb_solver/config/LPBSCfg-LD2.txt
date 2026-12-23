@@ -54,7 +54,7 @@ intMnNSC    1     # min number of consecutive NS with the same t for a t
 inttSPar1  12     # long-term t-strategy (0 = none, 4 = soft, 8 = hard, 12 =
                   # balancing)
 intMaxNrEvls 2    # maximum number of function evaluations at each iteration
-intRstAlg   2     # parameter to handle the reset of the algorithm
+intRstAlg  10     # parameter to handle the reset of the algorithm
 
 15  # number of double parameters
 

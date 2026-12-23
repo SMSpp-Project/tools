@@ -59,7 +59,7 @@ intTrgtMng  0     # bit-wise encoding targets and accuracies management: bit
                   # convex/concave component bit 2-3: if accuracy is set (2 =
                   # upper - lower, 3 = using EpsU) bit 4: if Lipschitz
                   # constant is used to compute the upper model
-intRstAlg   2     # parameter to handle the reset of the algorithm
+intRstAlg  10     # parameter to handle the reset of the algorithm
 
 15  # number of double parameters
 

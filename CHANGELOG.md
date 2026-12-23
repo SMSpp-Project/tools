@@ -59,6 +59,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   backend that CSPBlock installs (`<datadir>/CSPBlock/config/FlatZincCfg.txt`,
   by a path relative to its own directory), in place of a copy of it
 
+- the `BundleSolver` configurations of `tssb_solver`, `sddp_solver`,
+  `investmentblock_solver` and `ucblock_solver` have `intRstAlg` 10, the new
+  default, instead of the old one 2 that they wrote, so that they keep their
+  lower bounds through a change known in an interval
+
 - breaking: `design_converter` refuses a unit in design mode whose
   `ConstraintsWeight`, the new name of `VariableWeight`, is not 1
 
