@@ -55,6 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the `BSCfg.txt` of `cspblock_solver` reads the ComputeConfig of the
+  backend that CSPBlock installs (`<datadir>/CSPBlock/config/FlatZincCfg.txt`,
+  by a path relative to its own directory), in place of a copy of it
+
 - breaking: `design_converter` refuses a unit in design mode whose
   `ConstraintsWeight`, the new name of `VariableWeight`, is not 1
 

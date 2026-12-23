@@ -475,8 +475,12 @@ and MMCFBlock, and the Benders Solver of SingleFlowDCRBlock, whose `MILPCfg.txt`
 and `PCCfg.txt` solve its P/C formulation with a :MILPSolver instead. That
 of CSPBlock is the FlatZincCSPSolver with the CP-SAT of OR-Tools through
 MiniZinc, which needs the MiniZinc bundle [see
-`tools/install_flatzinc_backends.sh` of CSPBlock]; `vstrFlatZincArgs` in its
-`BSCfg.txt` selects Gecode or Chuffed instead.
+`tools/install_flatzinc_backends.sh` of CSPBlock]. Its `BSCfg.txt` reads the
+ComputeConfig that CSPBlock installs,
+`<datadir>/CSPBlock/config/FlatZincCfg.txt`, by a path relative to its own
+directory, which leads to it both in the source tree and in the installed
+one; an override of it in `BSCfg.txt` selects Gecode or Chuffed by
+`vstrFlatZincArgs`, or sets a time limit.
 
 ### PlanningBlock solver
 

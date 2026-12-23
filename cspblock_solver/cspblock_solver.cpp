@@ -49,7 +49,8 @@ int main( int argc , char ** argv )
   "      also write the problem in instance.nc4\n"
   "  smspp_cspblock_solver -c myconfig/ instance.fzn\n"
   "      use the Configuration files in myconfig/, e.g. a modified copy\n"
-  "      of the installed ones\n";
+  "      of the installed ones, whose BSCfg.txt reads the FlatZincCfg.txt\n"
+  "      of CSPBlock by a path relative to myconfig/\n";
 
  process_args( argc , argv );
 

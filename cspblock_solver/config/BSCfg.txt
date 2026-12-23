@@ -2,9 +2,11 @@
 # - - - - - - - - - - - - - - - - - BSCfg.txt - - - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a CSPBlock, solved by the
-# FlatZincCSPSolver with the CP-SAT of OR-Tools through MiniZinc; another
-# backend is selected by its MiniZinc identifier in vstrFlatZincArgs, e.g.,
-# org.gecode.gecode for Gecode or org.chuffed.chuffed for Chuffed
+# FlatZincCSPSolver with the ComputeConfig that CSPBlock installs, i.e.,
+# the CP-SAT of OR-Tools through MiniZinc with no time limit; another
+# backend is selected by its MiniZinc identifier in vstrFlatZincArgs of an
+# override, e.g., org.gecode.gecode for Gecode or org.chuffed.chuffed for
+# Chuffed
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -20,46 +22,12 @@ FlatZincCSPSolver     # name of Solver
 1  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig
-# 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-ComputeConfig # exact type of the ComputeConfig object
+# the ComputeConfig of the backend installed with CSPBlock, found from this
+# directory both in the source tree of SMS++ and in the installed one, in
+# which it is <datadir>/CSPBlock/config/FlatZincCfg.txt; with -c, it is to
+# be given by the path that leads there, or by one of a copy
+*../../../CSPBlock/config/FlatZincCfg.txt
 
-1  # f_diff == 0 ==> all non-provided parameters are set to the default value
-   # f_diff == 1 ==> all non-provided parameters are not changed
-
-0  # number of integer parameters
-
-# now all the integer parameters
-# [none]
-
-0  # number of double parameters
-
-# now all the double parameters
-# [none]
-
-1  # number of string parameters
-
-# now all the string parameters
-strFlatZincSolver minizinc  # the executable of the backend, on the PATH
-
-0  # number of vector-of-int parameters
-
-# now all the vector-of-int parameters
-# [none]
-
-0  # number of vector-of-double parameters
-
-# now all the vector-of-double parameters
-# [none]
-
-1  # number of vector-of-string parameters
-
-# now all the vector-of-string parameters
-vstrFlatZincArgs 2 --solver cp-sat  # CP-SAT
-
-# pointer to the "extra" Configuration
-*  # [none]
-
-# end of 1st ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
