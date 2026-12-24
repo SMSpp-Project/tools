@@ -147,6 +147,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the `LagrangianDualSolver` of `investmentblock_solver` (`LDCfg.txt`), of
+  `sddp_solver` (`BSPar-LD.txt`, `BSPar-greedy-LD.txt`) and of
+  `ucblock_solver` (`LDCfg.txt`, now with `intDoEasy` 7) has
+  `int_InnerS_WVarSCfg` 0 and `vstr_LDSl_Cfg` with
+  `GetInnerVarSolConfig.txt`, so that its `BundleSolver` writes the duals of
+  the easy components: before they were not written, and the
+  `InvestmentFunction` found them NaN at its first evaluation and failed,
+  while `LagrangianDualSolver` now throws in that case (since SMS++ 0.9.0)
+
 - `ucblock_solver` is configured also in a build without
   LagrangianDualSolver, which it links only when the build has it, since
   the program names it only with `SAVE_TUB`

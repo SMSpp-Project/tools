@@ -78,7 +78,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-18  # number of integer parameters
+19  # number of integer parameters
 
 # now all the integer parameters
 intMPStbl   0     # stabilization: 0 = proximal, 1 = level, 2 = doubly
@@ -106,6 +106,10 @@ inttSPar1  12     # long-term t-strategy (0 = none, 4 = soft, 8 = hard, 12 =
 intMaxNrEvls 2    # maximum number of function evaluations at each iteration
 # OSiMPSolver's parameters : - - - - - - - - - - - - - - - - - - - - - - - -
 intRstAlg  10     # parameter to handle the reset of the algorithm
+# LagrangianDualSolver's parameters: - - - - - - - - - - - - - - - - - - - -
+int_InnerS_WVarSCfg 0  # position in vstr_LDSl_Cfg of the Configuration
+                       # with which the duals of the easy components are
+                       # written, which the SDDPSolver reads
 
 15  # number of double parameters
 
@@ -155,7 +159,7 @@ strMPBSolverCfg         MPBCfg.txt            # BlockSolverConfig for the
 # now all the vector-of-double parameters
 # [none]
 
-1  # number of vector-of-string parameters
+2  # number of vector-of-string parameters
 
 # now all the vector-of-string parameters
 # the components that the inner BundleSolver never treats as "easy": the
@@ -164,6 +168,12 @@ strMPBSolverCfg         MPBCfg.txt            # BlockSolverConfig for the
 # reservoirs) the SDDPSolver needs and which is not provided for the easy
 # components
 vstrNoEasy 2 ThermalUnitBlock HydroSystemUnitBlock
+
+# the "cache" of Configuration of the LagrangianDualSolver: the 1st one
+# is given to get_var_solution() of the inner Solver (int_InnerS_WVarSCfg)
+vstr_LDSl_Cfg
+1  # number of elements
+GetInnerVarSolConfig.txt
 
 # pointer to the "extra" Configuration
 *  # [none]

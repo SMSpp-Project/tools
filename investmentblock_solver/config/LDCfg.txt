@@ -4,7 +4,10 @@
 # The ComputeConfig of the LagrangianDualSolver that solves a UCBlock, the
 # inner Block of the InvestmentFunction [see BSCfg-LD.txt] or that of a stage
 # of an SDDPBlock [see BSPar-LD.txt]: it mostly is the ComputeConfig of the
-# inner Solver, which is a [Parallel]BundleSolver.
+# inner Solver, which is a [Parallel]BundleSolver. Its easy components are
+# solved in the master problem, and their duals, which the InvestmentFunction
+# and the SDDPSolver read, are written by the BundleSolver as
+# GetInnerVarSolConfig.txt asks (int_InnerS_WVarSCfg).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -14,7 +17,7 @@ ComputeConfig # exact type of the ComputeConfig object
 1  # f_diff == 0 ==> all non-provided parameters are set to the default value
    # f_diff == 1 ==> all non-provided parameters are not changed
 
-18  # number of integer parameters
+19  # number of integer parameters
 
 # now all the integer parameters
 intMPStbl   0     # stabilization: 0 = proximal, 1 = level, 2 = doubly
@@ -42,6 +45,10 @@ inttSPar1  12     # long-term t-strategy (0 = none, 4 = soft, 8 = hard, 12 =
 intMaxNrEvls 2    # maximum number of function evaluations at each iteration
 # OSiMPSolver's parameters : - - - - - - - - - - - - - - - - - - - - - - - -
 intRstAlg  10     # parameter to handle the reset of the algorithm
+# LagrangianDualSolver's parameters: - - - - - - - - - - - - - - - - - - - -
+int_InnerS_WVarSCfg 0  # position in vstr_LDSl_Cfg of the Configuration
+                       # with which the duals of the easy components are
+                       # written
 
 15  # number of double parameters
 
@@ -87,7 +94,7 @@ strMPBSolverCfg   MPBCfg.txt            # BlockSolverConfig of the Solver of
 # now all the vector-of-double parameters
 # [none]
 
-1  # number of vector-of-string parameters
+2  # number of vector-of-string parameters
 
 # now all the vector-of-string parameters
 # the components of the UCBlock that the inner BundleSolver never treats as
@@ -96,6 +103,12 @@ strMPBSolverCfg   MPBCfg.txt            # BlockSolverConfig of the Solver of
 # next, and they are also those whose primal solution the SDDPSolver needs,
 # which is not provided for the easy components
 vstrNoEasy 3 HydroSystemUnitBlock ThermalUnitBlock BatteryUnitBlock
+
+# the "cache" of Configuration of the LagrangianDualSolver: the 1st one
+# is given to get_var_solution() of the inner Solver (int_InnerS_WVarSCfg)
+vstr_LDSl_Cfg
+1  # number of elements
+GetInnerVarSolConfig.txt
 
 # pointer to the "extra" Configuration
 *  # [none]
