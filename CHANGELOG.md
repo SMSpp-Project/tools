@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `investmentblock_solver/config` holds `LDCfg-prox.txt`, the
+  LagrangianDualSolver of `LDCfg.txt` with the proximal master solved by
+  GUROBI by the dual simplex (`MPBCfg-GRB.txt`), t in the rows of the
+  master (`intMPFixQuad 1`) and kept while a component has no item
+  (`dbltEmpty -1`); the ComputeConfig of the master solver, which
+  `MPBCfg.txt` and `MPBCfg-GRB.txt` share, is in `MILPCfg-MPB.txt`
+
 - `tssb_solver/config` holds `TSSBSCfg-BDS.txt`, with `BDSMCfg.txt` and
   `BDSSCfg.txt`, the BendersDecompositionSolver of `-k` with HiGHS in the
   master problem and in the subproblems, which its `--help` names

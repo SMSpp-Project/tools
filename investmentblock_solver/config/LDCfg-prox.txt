@@ -1,0 +1,57 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - LDCfg-prox.txt  - - - - - - - - - - - - - -
+#
+# The ComputeConfig of LDCfg.txt with the proximal master in place of the
+# trust region, solved by GUROBI [see MPBCfg-GRB.txt]: t is kept in the
+# rows of the master (intMPFixQuad), so that a change of t does not change
+# its quadratic term and the dual simplex restarts from the previous basis,
+# and t is kept also while a component has no item (dbltEmpty), as happens
+# to the BatteryUnitBlock at each new design of the InvestmentFunction,
+# which would otherwise solve that master with t at dbltMinor.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*LDCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+2  # number of integer parameters
+
+# now all the integer parameters
+intMPStbl    0    # proximal stabilization
+intMPFixQuad 1    # t in the rows of the master, its quadratic term fixed
+
+2  # number of double parameters
+
+# now all the double parameters
+dbltInit   1e-5   # initial value for t
+dbltEmpty  -1     # t kept while a component has no item
+
+1  # number of string parameters
+
+# now all the string parameters
+strMPBSolverCfg   MPBCfg-GRB.txt        # BlockSolverConfig of the Solver of
+                                        # the MasterProblemBlock
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - END LDCfg-prox.txt  - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
