@@ -446,6 +446,19 @@ file, of which only the Block is used, the configuration always coming from
 HiGHSMILPSolver, and its `InnerBCfg.txt` chooses the formulation of the units
 and of the network, which is needed, e.g., by the instances whose objective
 contains a PolyhedralFunction; `-B ''` keeps the formulation of the file.
+The quadratic costs of the thermal units go to their Perspective Cuts
+(`TUBCfg-PC.txt`), and the continuous relaxation of `BSCfg.txt` is an LP
+with the cuts at the bounds of the power rather than a QP
+(`examples/10_0_1_w.nc4`). An instance whose
+network is an `ACNetworkBlock` (`examples/wim*.nc4`) has the second-order
+cones of its SOCP relaxation of the AC power flow among its rows, i.e., a
+QCP, which HiGHS does not solve: it needs CPXMILPSolver or GRBMILPSolver in
+`BSCfg.txt` (and in `OUBSCfg.txt` for the network component of the
+Lagrangian Dual). `-S UCBSCfg-LD.txt` solves the Lagrangian Dual, the
+thermal units by their DP, which does not represent the deviation from a
+`ReferenceSchedule` and refuses such a unit (`examples/wim4.nc4`), and
+`-S UCBSCfg-LD-EASY.txt` the same with no easy component, each unit by its
+own Solver.
 
 ### MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock, SingleFlowDCRBlock and CSPBlock solvers
 

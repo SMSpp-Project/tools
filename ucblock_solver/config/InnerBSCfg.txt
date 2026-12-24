@@ -7,16 +7,22 @@
 # configure the inner Block of each LagBFunction by its type, so that every
 # unit of a given type is solved by the same (type-appropriate) Solver:
 #
-# ThermalUnitBlock      -> ThermalUnitExtDPSolver  (the efficient thermal DP)
-# NuclearUnitBlock      -> NuclearUnitExtDPSolver  (the same DP with the
-# operating rules of the nuclear units) HydroSystemUnitBlock  -> its own
-# Solver *  (catch-all)        -> :MILPSolver  (every other "hard" unit)
+# ThermalUnitBlock -> ThermalUnitExtDPSolver (the efficient thermal DP)
+# NuclearUnitBlock -> NuclearUnitExtDPSolver (the same DP with the operating
+#                     rules of the nuclear units)
+# *  (catch-all)    -> :MILPSolver (every other unit, the
+#                     HydroSystemUnitBlock included)
 #
 # The "*" entry is the default applied to any inner Block whose classname()
-# is not listed explicitly (BatteryUnitBlock, ...). To switch the Solver of
-# *all* the thermal units at once just edit config/TUBSCfg-DP.txt; the same
-# meta config is reused at every UCBlock level, so it also covers a UCBlock
-# nested inside a TwoStageStochasticBlock.
+# is not listed explicitly (HydroSystemUnitBlock, BatteryUnitBlock, ...). A
+# Solver is attached to the inner Block of a LagBFunction only at its first
+# compute() [see LagBFunction::set_lazy_inner_BlockSolverConfig()], which
+# never comes for a unit that the inner Solver treats as "easy" (intDoEasy
+# of LDCfg.txt), while every unit needs one with intDoEasy 0 (as in
+# UCBSCfg-LD-EASY.txt). To switch the Solver of *all* the thermal units at
+# once just edit config/TUBSCfg-DP.txt; the same meta config is reused at
+# every UCBlock level, so it also covers a UCBlock nested inside a
+# TwoStageStochasticBlock.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -24,11 +30,10 @@
 # a "meta"-BlockConfig , i.e., a map classname --> its BlockConfig
 SimpleConfiguration<std::map<std::string,Configuration*>>
 
-4  # the number of elements in the map
+3  # the number of elements in the map
 
 ThermalUnitBlock        *TUBSCfg-DP.txt
 NuclearUnitBlock        *NUBSCfg-DP.txt
-HydroSystemUnitBlock    *HSUBSCfg.txt
 *                       *OUBSCfg.txt
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

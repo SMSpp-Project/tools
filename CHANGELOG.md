@@ -147,6 +147,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ucblock_solver` solves `examples/10_0_1_w.nc4`, whose ThermalUnitBlock
+  have quadratic costs, with the default configuration: `InnerBCfg.txt`
+  gives them the Perspective Cuts (`TUBCfg-PC.txt`), and the continuous
+  relaxation of `BSCfg.txt` is an LP, with the cuts at the bounds of the
+  power, in place of the QP on which HiGHS ended with status 18; its value
+  is 1.93314e6, above the 1.93179e6 of the QP; `BSCfg.txt` says that an
+  ACNetworkBlock (`examples/wim*.nc4`) makes it a QCP, which needs CPLEX or
+  Gurobi
+
+- `ucblock_solver -S UCBSCfg-LD-EASY.txt` solves the instances with a
+  HydroSystemUnitBlock (`examples/Bus_Test.nc4`): `InnerBSCfg.txt` gives
+  it the Solver of every other unit (`OUBSCfg.txt`), in place of the empty
+  `HSUBSCfg.txt`, which is gone, and with `intDoEasy` 0 the run ended with
+  "LagBFunction::compute: no inner Solver"; the head of the file says
+  that an instance whose components are all easy is solved by
+  `UCBSCfg-LD.txt`, while here it is much slower (`examples/alex.nc`)
+
+- `tssb_solver -S TSSBSCfg-LD2-LD2.txt` ends with status 10 on
+  `examples/toy_tssb.nc4`, at the value of `TSSBSCfg-LD1-LD1.txt`: the outer
+  LagrangianDualSolver gives no target to its components (`intTrgtMng` 0),
+  since the cut of an inner one stopped at its target has a large error
+  that the bundle cannot reduce (status 20 with no upper bound, with any
+  of the bits), and the inner one of `LPBSCfg-LD2.txt` is as accurate as
+  that of `LPBSCfg-LD1.txt`, with which the bounds of the outer one are
+  valid
+
 - the `LagrangianDualSolver` of `investmentblock_solver` with `-B
   InnerBCfg-LD.txt` (`LDCfg.txt`), of `sddp_solver` with `-S
   SDDPSCfg-LD.txt` (`BSPar-LD.txt`) and of `ucblock_solver` with `-S

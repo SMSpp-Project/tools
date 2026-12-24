@@ -2,7 +2,17 @@
 # - - - - - - - - - - - - - - - - - BSCfg.txt - - - - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for any Block that is a simple
-# MILP / MIQP / MIQCQP and can be solved by a :MILPSolver
+# MILP / MIQP / MIQCQP and can be solved by a :MILPSolver, here as its
+# continuous relaxation.
+#
+# The quadratic cost of a ThermalUnitBlock goes to the variables of its
+# Perspective Cuts [see TUBCfg-PC.txt], of which the relaxation has those
+# at the bounds of the power: it is then an LP, rather than a convex QP
+# that HiGHS does not solve (examples/10_0_1_w.nc4). An ACNetworkBlock
+# instead has the second-order cones of its SOCP relaxation of the AC power
+# flow among its rows (examples/wim*.nc4): the relaxation is a QCP, which
+# HiGHS does not solve, and CPXMILPSolver or GRBMILPSolver below has to
+# replace it.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -6,7 +6,8 @@
 # classname over the whole Block tree, so it configures the inner sub-Blocks
 # of the UCBlock regardless of where they sit:
 #
-#   ThermalUnitBlock        -> its formulation / P-C parameters (TUBCfg.txt)
+#   ThermalUnitBlock        -> its formulation, with the Perspective Cuts,
+#                              and P-C parameters (TUBCfg-PC.txt)
 #   NuclearUnitBlock        -> the same as the ThermalUnitBlock (TUBCfg.txt)
 #   DCNetworkBlock          -> its formulation selector (DCNBCfg.txt)
 #   ACNetworkBlock          -> its scaling factors (ACBCfg.txt)
@@ -20,7 +21,7 @@ SimpleConfiguration<std::map<std::string,Configuration*>>
 
 5  # the number of elements in the map
 
-ThermalUnitBlock        *TUBCfg.txt
+ThermalUnitBlock        *TUBCfg-PC.txt
 NuclearUnitBlock        *TUBCfg.txt
 DCNetworkBlock          *DCNBCfg.txt
 ACNetworkBlock          *ACBCfg.txt

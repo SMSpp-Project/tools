@@ -1,0 +1,23 @@
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - TUBCfg-PC.txt - - - - - - - - - - - - - - -
+#
+# The BlockConfig of TUBCfg.txt with the Perspective Cuts (+8 in the
+# formulation): the quadratic cost of the power of a ThermalUnitBlock goes
+# to the variables z of the cuts, so that the continuous relaxation of the
+# UCBlock that BSCfg.txt solves is an LP, with the cuts at the bounds of
+# the power, rather than a QP, which HiGHS does not solve on
+# examples/10_0_1_w.nc4, whose units have quadratic costs.
+#
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*TUBCfg.txt +
+
+1  # the number of slots that change
+
+# static_variables: the T formulation (1) with the Perspective Cuts (+8)
+static_variables SimpleConfiguration<int> 9
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - END TUBCfg-PC.txt - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

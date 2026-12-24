@@ -3,12 +3,17 @@
 #
 # A txt description of a BlockSolverConfig for a UCBlock to be solved by a
 # LagrangianDualSolver (using a [Parallel]BundleSolver as the inner Solver),
-# identical to UCBSCfg-LD.txt but forcing intDoEasy = 0.
+# identical to UCBSCfg-LD.txt but forcing intDoEasy = 0: no component is
+# "easy", i.e., every unit is a LagBFunction solved by the Solver that
+# InnerBSCfg.txt gives to its class, the ThermalUnitExtDPSolver for a
+# thermal unit and HiGHSMILPSolver for the others, the hydro systems
+# included.
 #
-# It is meant for instances whose components are all "easy" (e.g. the
-# pypsa-data instances): with intDoEasy = 1 the BundleSolver would abort
-# with "all components are easy, this is no supported", so here the base
-# ComputeConfig in config/LDCfg.txt is overridden to disable easy components.
+# The name comes from the instances whose components are all "easy" (e.g.
+# the pypsa-data instances): UCBSCfg-LD.txt solves them, its master problem
+# being then the problem itself, while with this file such an instance has
+# one continuous relaxation per unit to solve at each iteration, and a much
+# longer run (examples/alex.nc).
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -42,6 +42,24 @@ if (TARGET SMS++::UCBlock)
     smspp_install_data(ucblock_solver "solve a Unit Commitment problem"
             examples/Bus_Test.nc4)
 
+    # runs of the configuration that end with kOK (10): the default one on
+    # 10_0_1_w.nc4, whose quadratic costs go to the Perspective Cuts, and
+    # the Lagrangian Dual with no easy component on Bus_Test.nc4, whose
+    # hydro system gets the Solver of OUBSCfg.txt
+    add_test(NAME ucblock_solver_PC_test
+             COMMAND ucblock_solver examples/10_0_1_w.nc4 -c config/
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+    set_tests_properties(ucblock_solver_PC_test PROPERTIES
+                         PASS_REGULAR_EXPRESSION "Status = 10 ")
+    if (TARGET SMS++::LagrangianDualSolver AND TARGET SMS++::BundleSolver)
+        add_test(NAME ucblock_solver_LD_noeasy_test
+                 COMMAND ucblock_solver examples/Bus_Test.nc4 -c config/
+                         -S UCBSCfg-LD-EASY.txt
+                 WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+        set_tests_properties(ucblock_solver_LD_noeasy_test PROPERTIES
+                             PASS_REGULAR_EXPRESSION "Status = 10 ")
+    endif ()
+
 endif ()
 
 # --------------------------------------------------------------------------- #

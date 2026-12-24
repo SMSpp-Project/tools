@@ -2,7 +2,15 @@
 # - - - - - - - - - - - - - -  TSSBSCfg-LD2-LD2.txt - - - - - - - - - - - - -
 #
 # A txt description of a BlockSolverConfig for a TSSBlock to be solved by a
-# LagrangianDualSolver using a BundleSolver as the inner Solver
+# LagrangianDualSolver using a BundleSolver as the inner Solver, whose
+# components are solved by the LagrangianDualSolver of LPBSCfg-LD2.txt.
+#
+# No target is given to the components (intTrgtMng 0): an inner
+# LagrangianDualSolver stopped at its target has a primal solution far from
+# converged, so that the cut it gives has an error of the order of 1e4 on
+# examples/toy_tssb.nc4, which a new evaluation at the same point does not
+# reduce, and the bundle stops on "NR required but t maximum" (status 20,
+# no upper bound) with any of the bits.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -53,12 +61,13 @@ intMnNSC    1     # min number of consecutive NS with the same t for a t
 inttSPar1  12     # long-term t-strategy (0 = none, 4 = soft, 8 = hard, 12 =
                   # balancing)
 intMaxNrEvls 2    # maximum number of function evaluations at each iteration
-intTrgtMng 31     # bit-wise encoding targets and accuracies management: bit
+intTrgtMng  0     # bit-wise encoding targets and accuracies management: bit
                   # 0: if lower/upper target is set to each convex/concave
                   # component bit 1: if upper/lower target is set to each
                   # convex/concave component bit 2-3: if accuracy is set (2 =
                   # upper - lower, 3 = using EpsU) bit 4: if Lipschitz
-                  # constant is used to compute the upper model
+                  # constant is used to compute the upper model; no target
+                  # [see the head of this file]
 intRstAlg  10     # parameter to handle the reset of the algorithm
 
 15  # number of double parameters

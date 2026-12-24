@@ -1,8 +1,9 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - OUBSCfg.txt - - - - - - - - - - - - - - - -
 #
-# A txt description of a BlockSolverConfig for the "other" :UnitBlock, which
-# is allowed to be empty if all the "other" :UnitBlock are treated as "easy"
+# A txt description of a BlockSolverConfig for the "other" :UnitBlock (all
+# but the thermal and the nuclear ones), solved as their continuous
+# relaxation by HiGHSMILPSolver
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
