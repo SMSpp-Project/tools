@@ -12,7 +12,8 @@
 #                              InvestmentBlock that has split its inner
 #                              Block, which holds an InvestmentFunction of
 #                              its own (IBOCfg.txt)
-#   ThermalUnitBlock        -> its formulation / P-C parameters (TUBCfg.txt)
+#   ThermalUnitBlock        -> its formulation, with the Perspective Cuts,
+#                              and P-C parameters (TUBCfg-PC.txt)
 #   DCNetworkBlock          -> its formulation selector (DCNBCfg.txt)
 #   ACNetworkBlock          -> its scaling factors (ACBCfg.txt)
 #   PolyhedralFunctionBlock -> its "linearized" representation (PFBCfg.txt)
@@ -27,7 +28,7 @@ SimpleConfiguration<std::map<std::string,Configuration*>>
 
 InvestmentBlock         *IBOCfg.txt
 AbstractBlock           *IBOCfg.txt
-ThermalUnitBlock        *TUBCfg.txt
+ThermalUnitBlock        *TUBCfg-PC.txt
 DCNetworkBlock          *DCNBCfg.txt
 ACNetworkBlock          *ACBCfg.txt
 PolyhedralFunctionBlock *PFBCfg.txt

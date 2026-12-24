@@ -3,16 +3,18 @@
 #
 # A txt description of a BlockSolverConfig for the inner UCBlock-style block
 # of an InvestmentBlock, to be solved by a :MILPSolver as the LP relaxation
-# (intRelaxIntVars 1) of the underlying MIP, without presolve, which can move
-# the optimal vertex of a degenerate LP.
+# of the underlying MIP, together with the separation of its dynamic
+# constraints (intRelaxIntVars 2), without presolve, which can move the
+# optimal vertex of a degenerate LP.
 #
 # HiGHS solves it by the simplex method: its interior point stalls in the
 # investment loop, where the same problem is solved again after each
 # Modification. On a degenerate LP the simplex of HiGHS may stop at another
 # vertex than CPLEX or Gurobi, which changes the path of the bundle and not
 # (within its accuracy) its optimum. A ThermalUnitBlock with quadratic costs
-# (QuadTerm) makes the relaxation a convex QP, which HiGHS does not solve
-# reliably in the loop: there, use CPXMILPSolver or GRBMILPSolver.
+# (QuadTerm) has them in the variables of its Perspective Cuts [see
+# TUBCfg-PC.txt], which are separated here: the relaxation is then an LP,
+# rather than a convex QP that HiGHS does not solve reliably in the loop.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -41,7 +43,8 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 intLogVerb          0    # LogVerb, log verbosity of the MILPSolver
-intRelaxIntVars     1    # nonzero if the continuous relaxation is solved
+intRelaxIntVars     2    # the LP relaxation, with the separation of the
+                         # dynamic constraints
 intCutSepPar        7    # separate user cuts + lazy constraints
 
 # All specific CPLEX parameter (uncomment based on Solver)

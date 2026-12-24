@@ -148,10 +148,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - the `LagrangianDualSolver` of `investmentblock_solver` with `-B
-  InnerBCfg-LD.txt` stabilizes its master by a trust region (`intMPStbl` 4
-  in `LDCfg.txt`), as `BSPar.txt` does for the InvestmentBlock: the QP of
-  its proximal master stopped HiGHS at its iteration limit, and the run
-  ended with status 18 on instances 1 and 2
+  InnerBCfg-LD.txt` (`LDCfg.txt`), of `sddp_solver` with `-S
+  SDDPSCfg-LD.txt` (`BSPar-LD.txt`) and of `ucblock_solver` with `-S
+  UCBSCfg-LD.txt` or `UCBSCfg-LD-EASY.txt` (`LDCfg.txt`) stabilizes its
+  master by a trust region (`intMPStbl` 4, `dbltInit` 1), as `BSPar.txt`
+  does for the InvestmentBlock: HiGHS did not solve the QP of the proximal
+  master, and the runs ended with status 18 on instances 1 and 2 of
+  `investmentblock_solver` and on `Bus_Test.nc4` and `10_0_1_w.nc4` of
+  `ucblock_solver`, and with an error on `SDDPBlock.nc4` of `sddp_solver`
+
+- `investmentblock_solver` solves the inner UCBlock of
+  `examples/instance-1`, whose ThermalUnitBlock have quadratic costs, with
+  the default configuration: `InnerBCfg.txt` gives them the Perspective
+  Cuts (`TUBCfg-PC.txt`), which `BSCfg.txt` separates on the LP relaxation
+  (`intRelaxIntVars` 2), and HiGHS solves an LP in place of the convex QP
+  on which its active set stopped at its iteration limit (status 18); the
+  value is that of the perspective relaxation, above the one of the QP
+
+- `investmentblock_solver -B SDDPBCfg-LD.txt` solves `examples/instance-3`:
+  the `SDDPGreedySolver` of `GreedyCfg.txt` registers the Solver of
+  `BSPar-LD.txt` to the UCBlock of each stage, since the
+  `SDDPSimulationSolver` simulates each scenario on a copy of the
+  `SDDPBlock` whose stages have no Solver, and the run ended with status 18
+  ("BendersBFunction::compute: no Solver attached to sub-Block")
 
 - the `LagrangianDualSolver` of `investmentblock_solver` (`LDCfg.txt`), of
   `sddp_solver` (`BSPar-LD.txt`, `BSPar-greedy-LD.txt`) and of

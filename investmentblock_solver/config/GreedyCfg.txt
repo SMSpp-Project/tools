@@ -2,11 +2,11 @@
 # - - - - - - - - - - - - - - - GreedyCfg.txt - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig of the SDDPGreedySolver that simulates the SDDPBlock
-# inside an InvestmentBlock, one scenario at a time (the InvestmentFunction
-# sets intScenarioId): it reuses the Solver of the stages that the
-# ParallelSDDPSolver registers, the continuous relaxation of BSPar-LD.txt
-# used by the forward pass, and must not unregister them between two
-# scenarios.
+# inside an InvestmentBlock: the SDDPSimulationSolver simulates each
+# scenario on a copy of the SDDPBlock, whose stages have no Solver, hence
+# this SDDPGreedySolver registers to the UCBlock of each stage the Solver of
+# BSPar-LD.txt when it gets there, and solves it with the first one, the
+# continuous relaxation used by the forward pass.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -19,7 +19,7 @@ ComputeConfig # exact type of the ComputeConfig object
 
 # now all the integer parameters
 intLogVerb 0          # log verbosity
-intUnregisterSolver 0 # keep the trainer's inner-Block Solvers registered
+intUnregisterSolver 0 # keep the Solver of the stages until it leaves
 
 0  # number of double parameters
 
@@ -47,7 +47,12 @@ intUnregisterSolver 0 # keep the trainer's inner-Block Solvers registered
 # [none]
 
 # pointer to the "extra" Configuration
-*  # [none]
+SimpleConfiguration<std::vector<Configuration*>>
+
+2  # the number of elements in the vector
+
+*              # no BlockConfig of the UCBlock of each stage
+*BSPar-LD.txt  # the BlockSolverConfig of the UCBlock of each stage
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - END GreedyCfg.txt - - - - - - - - - - - - - - -
