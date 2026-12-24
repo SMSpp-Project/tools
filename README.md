@@ -456,15 +456,15 @@ QCP, which HiGHS does not solve: it needs CPXMILPSolver or GRBMILPSolver in
 `BSCfg.txt` (and in `OUBSCfg.txt` for the network component of the
 Lagrangian Dual). `examples/wim2.nc4` is `examples/wim5.nc4` with the
 resistances, reactances and susceptances of the lines in per unit on
-100 MVA rather than in ohm and siemens, while the voltages are in kV and `baseMVA` is 1: its lines
-are 529 times stiffer, and its SOCP relaxation so ill-conditioned that
-GRBMILPSolver solves it with status 20 and the Lagrangian Dual ends
-with status 20 with either back-end, while `examples/wim5.nc4` has
-status 10 with both. `-S UCBSCfg-LD.txt` solves the Lagrangian Dual, the
-thermal units by their DP, which does not represent the deviation from a
-`ReferenceSchedule` and refuses such a unit (`examples/wim4.nc4`), and
-`-S UCBSCfg-LD-EASY.txt` the same with no easy component, each unit by its
-own Solver.
+100 MVA rather than in ohm and siemens, while the voltages are in kV
+and `baseMVA` is 1: its lines are 529 times stiffer, and its SOCP
+relaxation so ill-conditioned that GRBMILPSolver solves it with status
+20 and the Lagrangian Dual ends with status 20 with either back-end,
+while `examples/wim5.nc4` has status 10 with both. `-S UCBSCfg-LD.txt`
+solves the Lagrangian Dual, the thermal units by their DP, which does not
+represent the deviation from a `ReferenceSchedule` and refuses such a
+unit (`examples/wim4.nc4`), and `-S UCBSCfg-LD-EASY.txt` the same with
+no easy component, each unit by its own Solver.
 
 ### MCFBlock, BinaryKnapsackBlock, CapacitatedFacilityLocationBlock, MMCFBlock, SingleFlowDCRBlock and CSPBlock solvers
 
