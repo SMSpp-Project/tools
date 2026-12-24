@@ -954,9 +954,6 @@ void process_block_file( const netCDF::NcFile & file )
   exit( 1 );
   }
 
- auto cleared_solver_config = solver_config->clone();
- cleared_solver_config->clear();
-
  // For each Block descriptor
  for( auto block_description : blocks ) {
 
@@ -969,8 +966,12 @@ void process_block_file( const netCDF::NcFile & file )
   // Configure the SDDPBlock
   configure_Blocks( sddp_block , block_config );
 
-  // Configure the Solver
-  solver_config->apply( sddp_block );
+  // Configure the Solver through a clone of the BlockSolverConfig of its
+  // own, which is then clear()-ed and kept for the final cleanup: only the
+  // object that has registered the Solver can remove them
+  auto block_solver_config = solver_config->clone();
+  block_solver_config->apply( sddp_block );
+  block_solver_config->clear();
 
   // Set the output stream for the log of the inner Solvers
   set_log( sddp_block , &std::cout );
@@ -997,7 +998,8 @@ void process_block_file( const netCDF::NcFile & file )
   if( cleared_block_config )
    cleared_block_config->apply( sddp_block );
 
-  cleared_solver_config->apply( sddp_block );
+  cleanup_bsc( sddp_block , block_solver_config );
+  delete( block_solver_config );
 
   delete( sddp_block );
   }
@@ -1005,7 +1007,6 @@ void process_block_file( const netCDF::NcFile & file )
  delete( block_config );
  delete( cleared_block_config );
  delete( solver_config );
- delete( cleared_solver_config );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1049,9 +1050,6 @@ void multiple_simulations( const netCDF::NcFile & file )
   std::cerr << "no BlockSolverConfig for the SDDPBlock (-S)" << std::endl;
   exit( 1 );
   }
-
- auto cleared_solver_config = solver_config->clone();
- cleared_solver_config->clear();
 
  // For each Block descriptor
  for( auto block_description : blocks ) {
@@ -1101,8 +1099,12 @@ void multiple_simulations( const netCDF::NcFile & file )
    // Configure the SDDPBlock
    configure_Blocks( sddp_block , block_config );
 
-   // Configure the Solver
-   solver_config->apply( sddp_block );
+   // Configure the Solver through a clone of the BlockSolverConfig of its
+   // own, which is then clear()-ed and kept for the final cleanup: only the
+   // object that has registered the Solver can remove them
+   auto block_solver_config = solver_config->clone();
+   block_solver_config->apply( sddp_block );
+   block_solver_config->clear();
 
    // Set the output stream for the log of the inner Solvers
    set_log( sddp_block , &std::cout );
@@ -1190,7 +1192,8 @@ void multiple_simulations( const netCDF::NcFile & file )
    if( cleared_block_config )
     cleared_block_config->apply( sddp_block );
 
-   cleared_solver_config->apply( sddp_block );
+   cleanup_bsc( sddp_block , block_solver_config );
+   delete( block_solver_config );
    delete( sddp_block );
    }
   }
@@ -1198,7 +1201,6 @@ void multiple_simulations( const netCDF::NcFile & file )
  delete( block_config );
  delete( cleared_block_config );
  delete( solver_config );
- delete( cleared_solver_config );
  }
 
 /*--------------------------------------------------------------------------*/

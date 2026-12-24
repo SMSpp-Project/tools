@@ -154,6 +154,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `investmentblock_solver` and `sddp_solver` (also with `-m`) remove and
+  delete the Solver of the BlockSolverConfig (`-S`) at the end of each
+  Block: they apply a clone of it, which is then `clear()`-ed and applied
+  again, while before a cleared clone made apart, which had registered
+  nothing, removed nothing [see `BlockSolverConfig::apply()` of SMS++], and
+  the Solver (e.g., a GRBMILPSolver with its licence session) were never
+  deleted
+
 - `ucblock_solver` solves `examples/10_0_1_w.nc4`, whose ThermalUnitBlock
   have quadratic costs, with the default configuration: `InnerBCfg.txt`
   gives them the Perspective Cuts (`TUBCfg-PC.txt`), and the continuous

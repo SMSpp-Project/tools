@@ -734,9 +734,6 @@ void process_block_file( const netCDF::NcFile & file )
   exit( 1 );
   }
 
- auto cleared_solver_config = solver_config->clone();
- cleared_solver_config->clear();
-
  // For each Block descriptor
  for( auto block_description : blocks ) {
 
@@ -787,9 +784,14 @@ void process_block_file( const netCDF::NcFile & file )
 
   set_initial_point( investment_block );
 
-  // Finally, apply the Solver configuration
+  // Finally, apply the Solver configuration through a clone of the
+  // BlockSolverConfig of its own, which is then clear()-ed and kept for the
+  // final cleanup: only the object that has registered the Solver can
+  // remove them
 
-  solver_config->apply( investment_block );
+  auto block_solver_config = solver_config->clone();
+  block_solver_config->apply( investment_block );
+  block_solver_config->clear();
 
   if( writeprob )
    write_nc4problem( investment_block , given_block_config , solver_config );
@@ -813,7 +815,8 @@ void process_block_file( const netCDF::NcFile & file )
   if( block_config )
    block_config->apply( investment_block );
 
-  cleared_solver_config->apply( investment_block );
+  cleanup_bsc( investment_block , block_solver_config );
+  delete block_solver_config;
 
   delete investment_block;
   }
@@ -821,7 +824,6 @@ void process_block_file( const netCDF::NcFile & file )
  delete block_config;
  delete given_block_config;
  delete solver_config;
- delete cleared_solver_config;
  }
 
 /*--------------------------------------------------------------------------*/
