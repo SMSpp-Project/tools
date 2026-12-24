@@ -449,13 +449,14 @@ void process_args( int argc , char ** argv ,
 
  // hand the (final) -c prefix to Configuration, so that it is applied not only
  // to the top-level -B / -S files but also to every filename referenced from
- // *inside* a Configuration file (the "*filename" includes and the strInnerBSC
- // meta-config chain), which are opened by SMS++/Solver code that only knows
- // this executable-wide prefix. This mirrors Block::set_filename_prefix(),
- // set from the -p prefix for the Block "filename" references. Because the
- // prefix is now applied here, the -B / -S / Solution-config filenames are
- // passed to Configuration::deserialize() *bare* (no resolve_with_prefix at
- // the point of use), so it is prepended exactly once
+ // *inside* a Configuration file (the "*filename" includes, the strInnerBSC of
+ // SDDPSolver and the str_LagBF_BSCfg meta-config chains), which are opened by
+ // SMS++/Solver code that only knows this executable-wide prefix. This mirrors
+ // Block::set_filename_prefix(), set from the -p prefix for the Block
+ // "filename" references. Because the prefix is applied here, the -B / -S /
+ // Solution-config filenames are passed to Configuration::deserialize() *bare*
+ // (no resolve_with_prefix at the point of use), so it is prepended exactly
+ // once
  Configuration::set_filename_prefix( std::string( conf_prefix ) );
 
  // report which Configuration files are in use, so a run with defaults makes

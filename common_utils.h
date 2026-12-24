@@ -102,8 +102,9 @@ extern std::string default_bconf_name;
  * line; defaults to the common "BSCfg.txt", but a tool whose top-level Solver
  * is configured by a differently named file may override it before calling
  * process_args() (e.g. investmentblock_solver, whose InvestmentBlock is solved
- * by a BundleSolver configured in BSPar.txt, while BSCfg.txt configures the
- * inner Block of the InvestmentFunction via strInnerBSC). */
+ * by a BundleSolver configured in BSPar.txt, while BSCfg.txt, the
+ * BlockSolverConfig of the inner Block of the InvestmentFunction, reaches it
+ * in the ComputeConfig that the OBlockConfig of InnerBCfg.txt gives it). */
 extern std::string default_sconf_name;
 extern std::string state_in_file;   ///< State to be loaded into the Solver
 extern std::string state_out_file;  ///< final State of the Solver
@@ -329,9 +330,9 @@ int get_int_par( const ComputeConfig * compute_config ,
 /*--------------------------------------------------------------------------*/
 /// removes a string parameter from a ComputeConfig, if present
 /** Erases the \p par_name string parameter from \p compute_config. Used for
- * "pseudo-parameters" that a tool consumes but that are not real Solver
- * parameters (e.g. strInnerBSC), so they are not passed on to the Solver when
- * the ComputeConfig is applied. */
+ * "pseudo-parameters" that a tool consumes but that are not parameters of the
+ * Solver, so they are not passed on to the Solver when the ComputeConfig is
+ * applied. */
 
 void erase_str_par( ComputeConfig * compute_config ,
                     const std::string & par_name );
