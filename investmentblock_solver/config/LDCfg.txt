@@ -9,6 +9,9 @@
 # and the SDDPSolver read, are written by the BundleSolver as
 # GetInnerVarSolConfig.txt asks (int_InnerS_WVarSCfg).
 #
+# The master is stabilized by a trust region, and therefore it is an LP, as
+# in BSPar.txt: HiGHS does not solve reliably the QP of the proximal master.
+#
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -20,8 +23,8 @@ ComputeConfig # exact type of the ComputeConfig object
 19  # number of integer parameters
 
 # now all the integer parameters
-intMPStbl   0     # stabilization: 0 = proximal, 1 = level, 2 = doubly
-                  # stabilized
+intMPStbl   4     # stabilization: 0 = proximal, 1 = level, 2 = doubly
+                  # stabilized, 4 = trust region
 intDoEasy   7     # do easy components for (some) LagBFunction
 intMaxIter 200    # max number of iterations for each call
 intMaxThread 1    # MaxThread, max number of new tasks to spawn
@@ -70,7 +73,7 @@ dblmxDecr  0.1    # max decrease of t
 dblmnDecr  0.66   # min decrease of t (each time it is decreased)
 dbltMaior  1e+6   # maximum value for t
 dbltMinor  1e-10  # minimum value for t
-dbltInit   1e-5   # initial value for t
+dbltInit   1e+0   # initial value for t
 dbltSPar2  1e-2   # parameter for the long-term t-strategy
 
 3  # number of string parameters

@@ -147,6 +147,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the `LagrangianDualSolver` of `investmentblock_solver` with `-B
+  InnerBCfg-LD.txt` stabilizes its master by a trust region (`intMPStbl` 4
+  in `LDCfg.txt`), as `BSPar.txt` does for the InvestmentBlock: the QP of
+  its proximal master stopped HiGHS at its iteration limit, and the run
+  ended with status 18 on instances 1 and 2
+
 - the `LagrangianDualSolver` of `investmentblock_solver` (`LDCfg.txt`), of
   `sddp_solver` (`BSPar-LD.txt`, `BSPar-greedy-LD.txt`) and of
   `ucblock_solver` (`LDCfg.txt`, now with `intDoEasy` 7) has
