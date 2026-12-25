@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ucblock_solver` compiled with `-DSAVE_TUB=1` takes `-u <i,j,...>`,
+  the units whose `ThermalUnitBlock` is written at each event, and for
+  them the map from the active Variable of their component to the point
+  of the BundleSolver, the linearizations of the global pool of the
+  component (each in full once), the centre and the trial point of the
+  BundleSolver and, at each event, the calls to `compute()` of the Solver
+  of each unit, which match the lines of its log; without `-u` it writes
+  all the units, as before
+
 - `investmentblock_solver/config` holds `LDCfg-prox.txt`, the
   LagrangianDualSolver of `LDCfg.txt` with the proximal master solved by
   GUROBI by the dual simplex (`MPBCfg-GRB.txt`), t in the rows of the

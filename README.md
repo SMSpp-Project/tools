@@ -440,7 +440,12 @@ the initial state is specified.
 ### Unit Commitment solver
 
 `ucblock_solver` does not add any tool-specific command-line option to the
-basic ones. The input netCDF file may be either a Block file or a problem
+basic ones, but for `-u` when it is compiled with `-DSAVE_TUB=1`, as the
+studies of the experiments do: the `ThermalUnitBlock` of the units of a
+`LagrangianDualSolver` are then written every `intEverykIt` iterations, all
+of them or only those of `-u <i,j,...>`, which also gives the items of
+their components and the centre of the bundle (see the comment at the top
+of `ucblock_solver.cpp`). The input netCDF file may be either a Block file or a problem
 file, of which only the Block is used, the configuration always coming from
 `-B` and `-S`. The default configuration solves the UCBlock with
 HiGHSMILPSolver, and its `InnerBCfg.txt` chooses the formulation of the units
