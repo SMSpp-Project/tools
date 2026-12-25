@@ -154,6 +154,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `svm_solver`: the trainings of a model selection (`-k`, `-x`, `-g`, with
+  `-i`, `-u` and `-W` too), which run in parallel, write the status, the
+  bounds and the name of the Solver kept for the report under a
+  `std::mutex`, and the value of gamma that the SVMBlock derives from the
+  data (`scale`, `auto`) is resolved before they start; before, each
+  training wrote the four from its own thread, and the first ones computed
+  and cached gamma in the same SVMBlock at once, which were both data races
+
 - `investmentblock_solver` and `sddp_solver` (also with `-m`) remove and
   delete the Solver of the BlockSolverConfig (`-S`) at the end of each
   Block: they apply a clone of it, which is then `clear()`-ed and applied

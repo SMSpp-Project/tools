@@ -106,6 +106,7 @@
 #include <numeric>
 
 #include <map>
+#include <mutex>
 #include <thread>
 #include <fstream>
 #include <sstream>
@@ -173,6 +174,10 @@ std::string solver_name;              ///< the Solver the configuration names
 int train_status = Solver::kOK;   ///< status of the last training problem
 double train_lb = 0;              ///< lower bound on the last training problem
 double train_ub = 0;              ///< upper bound on the last training problem
+
+/// the lock of solver_name and of the three above, which the trainings of
+/// a model selection write from several threads [see solve()]
+std::mutex train_mutex;
 
 /*--------------------------------------------------------------------------*/
 /*------------------------------ FUNCTIONS ---------------------------------*/
@@ -353,10 +358,11 @@ static double solver_value( Solver * solver )
  * consumed, the BlockSolverConfig is the caller's to clean up with.
  *
  * Together with solve() this is the whole of a training, and it only touches
- * \p svm: model selection trains many models at once by calling them from
- * several threads, each with its own copy of the Configuration. They are two
- * because a cross-validation done by unlearning keeps the same Solver
- * attached across the folds [see evaluate_incremental()]. */
+ * \p svm, save what solve() keeps for the report, which it writes under
+ * train_mutex: model selection trains many models at once by calling them
+ * from several threads, each with its own copy of the Configuration. They
+ * are two because a cross-validation done by unlearning keeps the same
+ * Solver attached across the folds [see evaluate_incremental()]. */
 
 static Solver * setup( SVMBlock * svm , Configuration * b_config ,
                        Configuration * s_config )
@@ -416,12 +422,17 @@ static double solve( SVMBlock * svm , Solver * solver )
   exit( 1 );
   }
 
- if( solver_name.empty() )
-  solver_name = solver->classname();
+ const double lb = solver->get_lb();
+ const double ub = solver->get_ub();
+ {
+  std::lock_guard< std::mutex > guard( train_mutex );
+  if( solver_name.empty() )
+   solver_name = solver->classname();
 
- train_status = status;
- train_lb = solver->get_lb();
- train_ub = solver->get_ub();
+  train_status = status;
+  train_lb = lb;
+  train_ub = ub;
+  }
 
  solver->get_var_solution();
 
@@ -576,7 +587,12 @@ static std::string score_name( const SVMBlock * svm )
  * What is left of that half once the copies of the samples are paid for is
  * what the Gram matrices may take, split evenly among the models: this is
  * set on \p svm, from which every model of the selection is copied [see
- * sub_SVMBlock()], so that each of them carries its own share. */
+ * sub_SVMBlock()], so that each of them carries its own share.
+ *
+ * The value of gamma that \p svm derives from the data set is also resolved
+ * here, before the trainings start: SVMBlock::get_gamma() computes and caches
+ * it the first time it is asked for, and each training asks \p svm for it
+ * from its own thread when copying it. */
 
 static long n_workers( const SVMBlock * svm ,
                        const std::vector< DataSplit > & splits ,
@@ -614,6 +630,8 @@ static long n_workers( const SVMBlock * svm ,
  const double left = budget - workers * each;
  const_cast< SVMBlock * >( svm )->set_K_memory(
                                    std::max( double( 0 ) , left ) / workers );
+
+ svm->get_gamma();
 
  if( workers < cores )
   std::cout << "memory and units allow " << workers
