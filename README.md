@@ -76,7 +76,7 @@ These instructions will let you build SMS++ Tools on your system.
 The tools also come ready-made, one package each: on Ubuntu as `smspp-ucblock`
 (and `smspp-project` for them all), in vcpkg as `smspp[core,ucblock,tools]`,
 and in the other channels that the [installation
-guide](https://smspp.gitlab.io/smspp-project/latest/manual/chapters/E-installing.html) of
+guide](https://gitlab.com/smspp/smspp-project/-/wikis/Installing-SMS++) of
 SMS++ lists. A package gives the tool, here `smspp_ucblock_solver`, with its
 configuration files, its examples and its man page. A tool finds its
 configuration next to its own executable, so it runs with no `-S` or `-B`. What
