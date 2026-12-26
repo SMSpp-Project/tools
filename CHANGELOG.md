@@ -163,6 +163,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `dual_trace` deletes the `Objective` of the inner `Block`, which the
+  `AbstractBlock` does not delete
+
 - `svm_solver`: the trainings of a model selection (`-k`, `-x`, `-g`, with
   `-i`, `-u` and `-W` too), which run in parallel, write the status, the
   bounds and the name of the Solver kept for the report under a

@@ -111,6 +111,7 @@ struct LagDual
  std::vector< ColVariable > * x;
  std::vector< BoxConstraint > * box;
  LagBFunction * lbf;
+ FRealObjective * iobj;
  FRealObjective * robj;
 
  explicit LagDual( const Instance & I ) {
@@ -126,8 +127,7 @@ struct LagDual
    ( *box )[ j ].set_rhs( I.u[ j ] , eNoMod );
    cp.push_back( { &( *x )[ j ] , I.c[ j ] } );
    }
-  auto iobj =
-    new FRealObjective( inner , new LinearFunction( std::move( cp ) ) );
+  iobj = new FRealObjective( inner , new LinearFunction( std::move( cp ) ) );
   iobj->set_sense( Objective::eMin , eNoMod );
   inner->set_objective( iobj , eNoMod );
 
@@ -157,7 +157,11 @@ struct LagDual
 
  ~LagDual() {
   inner->unregister_Solvers( true );
+  // the LagBFunction goes with its inner Block, which clear()-s its
+  // Objective without deleting it, as no AbstractBlock deletes the
+  // Objective given to it [see Block::set_objective()]
   robj->set_function( nullptr , eNoMod , true );
+  delete iobj;
   delete root;
   delete robj;
   delete y;
