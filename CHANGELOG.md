@@ -163,6 +163,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `investmentblock_solver`: the default `IFCfg.txt` gives the
+  `InvestmentFunction` the `"UnitBlockConfig"` of `UnitBCfg.txt`, with the
+  Solver of the copy of a unit: without it, an instance with a unit sized
+  by copies ended with status 20 or at its lower bound
+
 - `dual_trace` deletes the `Objective` of the inner `Block`, which the
   `AbstractBlock` does not delete
 
