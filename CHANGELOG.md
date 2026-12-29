@@ -168,6 +168,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Solver of the copy of a unit: without it, an instance with a unit sized
   by copies ended with status 20 or at its lower bound
 
+- `investmentblock_solver`: `IFCfg-LD.txt` gives that `"UnitBlockConfig"`
+  too, its extra Configuration replacing the one of `IFCfg.txt`
+
 - `dual_trace` deletes the `Objective` of the inner `Block`, which the
   `AbstractBlock` does not delete
 
