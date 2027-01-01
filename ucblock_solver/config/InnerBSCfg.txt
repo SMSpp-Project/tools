@@ -16,7 +16,7 @@
 # The "*" entry is the default applied to any inner Block whose classname()
 # is not listed explicitly (HydroSystemUnitBlock, BatteryUnitBlock, ...). A
 # Solver is attached to the inner Block of a LagBFunction only at its first
-# compute() [see LagBFunction::set_lazy_inner_BlockSolverConfig()], which
+# compute() [see C05FunctionBlock::attach_inner_Solver()], which
 # never comes for a unit that the inner Solver treats as "easy" (intDoEasy
 # of LDCfg.txt), while every unit needs one with intDoEasy 0 (as in
 # UCBSCfg-LD-EASY.txt). To switch the Solver of *all* the thermal units at

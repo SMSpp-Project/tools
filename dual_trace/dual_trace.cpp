@@ -138,7 +138,7 @@ struct LagDual
   root->add_static_variable( *y , "y" );
 
   lbf = new LagBFunction( inner );
-  inner->register_Solver( new BoxSolver() );
+  lbf->set_inner_Solver( new BoxSolver() );
   LagBFunction::v_dual_pair dp;
   for( int i = 0 ; i < 2 ; ++i ) {
    // the row a_i x - b_i <= 0, with y_i as multiplier
@@ -156,7 +156,6 @@ struct LagDual
   }
 
  ~LagDual() {
-  inner->unregister_Solvers( true );
   // the LagBFunction goes with its inner Block, which clear()-s its
   // Objective without deleting it, as no AbstractBlock deletes the
   // Objective given to it [see Block::set_objective()]
